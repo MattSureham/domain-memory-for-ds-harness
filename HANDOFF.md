@@ -4,23 +4,27 @@ Read [BOOTSTRAP.md](BOOTSTRAP.md) completely before using this snapshot.
 
 ## Current State
 
-- Updated UTC: 2026-11-26T10:30:34Z; evidence cutoff: [independent review](EVIDENCE/EVIDENCE-20261126T103000Z-adoption-review.md).
-- Repository: main; reviewed HEAD `8277657a4e77cfb8119942c5ae058febfb0f23b2`; origin `https://github.com/MattSureham/domain-memory-for-ds-harness.git`. At entry tracked files equal target; unrelated `.DS_Store` untracked and preserved. This review changes only adoption issue, new evidence, HANDOFF and HUMAN_CHECKPOINT; any later commit contains those review records, not fixes to target.
-- External check ~2026-11-26T10:28Z: origin/main resolves to target (remote is no longer empty). Fixed upstream archive independently fetched at `7a894a102e39bcf488936ab7bbedbbbc60cbaac3`; seven unchanged core files and canonical bridge body match.
-- Stale when revision/branch or dirty paths differ, new evidence changes claims, remote is relied upon again without refresh, live tasks appear, or higher authority conflicts. Reconcile affected facts; do not update only timestamps. Earlier no-commit/empty-remote snapshot is reconciled by this review.
-- CONFIRMED: PROJECT_SPEC remains DRAFT/NOT ACCEPTED, digest `7a81261971dddc05beb2ca262ab2becf783d2aefd01a3c358b67c46d230d11d2`; no accepted ADR, authorized milestone, product source or tests. Manual recovery of these facts succeeds.
-- Review disposition: CHANGES_REQUIRED; 2 open material findings: external memory adapter authority/availability boundary (F1), fresh ordinary-task discovery evidence missing (F2). Adoption is not complete; automatic host support remains UNKNOWN. Use PROMPTS onboarding for manual entry.
-- Constraints: this task permits review/verification/records only. No reviewed artifact repair, product implementation, spec acceptance or architecture decision. Historical mapping approval is attributed implementor provenance, not independent authentication.
-- Unverified complexity: memoryd host procedural dependency is not a product runtime dependency; external version, absence behavior and active-policy scope are unspecified. No memory retrieval/service launch performed. Pre-Git original unavailable independently.
-- Background tasks: NONE; archive download/extraction and remote check completed. Supplementary raw-file request timed out and is terminal.
+- Updated UTC: 2026-11-26T11:35:50Z onward; base HEAD `ff6cb69` on main, origin/main at prior state; inspect `git status --short --branch` for exact current dirty files. Unrelated `.DS_Store` remains untracked; preserve it. Subsequent commits make this snapshot stale until reconciled.
+- Evidence cutoff: [remediation](EVIDENCE/EVIDENCE-20261126T113550Z-adoption-remediation.md); earlier [independent review](EVIDENCE/EVIDENCE-20261126T103000Z-adoption-review.md).
+- External check: AEP fixed source `7a894a102e39bcf488936ab7bbedbbbc60cbaac3`; remote state requires refresh before reliance.
+- Stale when revision/branch or dirty paths differ, newer evidence changes claims, external reference changes, a task is unreconciled, or higher authority conflicts. Reconcile affected claims rather than changing timestamp alone.
+- CONFIRMED: human owner accepted the explicit product requirements, scope, constraints and acceptance criteria in [PROJECT_SPEC.md](PROJECT_SPEC.md). No accepted ADR or implementation milestone exists; unresolved architecture, major dependencies and public contract details require appropriate owner approval.
+- CONFIRMED: prior adoption review required changes. Memoryd boundary clarification is provisionally addressed and independently inspected; discovery conformance remains unproven. A read-only Codex CLI fresh session was attempted twice but interrupted without a completed trace. See [issue](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md) and evidence. Latest independent disposition: BLOCKED.
+- Constraints: owner authorizes implementation after adoption closes and prerequisites are satisfied. Do not begin product development until then. Do not treat product approval as architecture, major dependency, exact interface, paid live-run budget, or ADR approval. Manual onboarding via PROMPTS remains the fallback, not proof of automatic activation.
+- Unverified complexity: external host memory adapter availability and activation conformance; no product implementation or tests exist. No non-terminal background tasks remain.
 
 ## Active Issues
-- [ISSUE-20261126T095743Z-aep-adoption](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md) — BLOCKED from REVIEW; owner agent:codex-adoption; authority HUMAN; review INDEPENDENT; CHANGES_REQUIRED, F1/F2 open, unblock owner human:technical-owner.
+- [ISSUE-20261126T095743Z-aep-adoption](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md) — BLOCKED from REVIEW, MEDIUM, authority HUMAN, review INDEPENDENT; F2 fresh-host conformance and final independent re-review remain unresolved.
 
 ## Next Action
-Human technical owner records bounded authorization for resolving F1/F2 in the adoption issue; until then preserve review-only state and do not repair reviewed artifacts or begin product work.
+Run a fresh ordinary-request read-only Codex session to completion, preserve its host/version/mode and discovery trace as evidence, then submit that evidence and final records for independent re-review; do not start product implementation until adoption closes.
 
 ## Recent Activity
+### 2026-11-26T11:35:50Z onward — agent:codex-resume — remediation implementor
+- Persisted owner approval of existing explicit requirements in PROJECT_SPEC and clarified host memory adapter boundaries in AGENTS.md; retained original memory instruction.
+- Attempted ordinary-request read-only fresh Codex sessions; interrupted without completed evidence. Independent participant found F1 substantially addressed but disposition BLOCKED because F2 and then-stale records required resolution. [Evidence](EVIDENCE/EVIDENCE-20261126T113550Z-adoption-remediation.md).
+- No product code, dependencies, accepted ADRs or product integration added; prior activity retained below.
+
 ### 2026-11-26T10:30:34Z — agent:codex-independent-review-20261126 — independent reviewer
 - Independently inspected target, protocol authority, complete draft, source archive, bridge and persistence; recorded formal CHANGES_REQUIRED with 2 material findings and explicit limitations.
 - Changed only review records; preserved original evidence and implementation activity. [Evidence](EVIDENCE/EVIDENCE-20261126T103000Z-adoption-review.md), [review round](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md).

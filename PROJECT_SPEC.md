@@ -1,18 +1,18 @@
 # Project Specification — Domain Knowledge Graph for DeepSeek Harness
 
-> Working product name: Domain Memory Studio (not a branding decision). This document defines the proposed product contract for a new repository adopting the Agentic Engineering Protocol (AEP). It is not an implementation plan, an accepted ADR, or a record of completed work.
+> Working product name: Domain Memory Studio (not a branding decision). This document defines the product contract for a repository adopting the Agentic Engineering Protocol (AEP). It is not an implementation plan, an accepted ADR, or a record of completed work.
 
 ## Authority and status
 
-- **Status:** `DRAFT`
+- **Status:** `ACCEPTED`
 - **Human technical owner:** `human:technical-owner` (the commissioning user; accountable identity to be confirmed at adoption)
-- **Accepted by:** NOT ACCEPTED
-- **Acceptance date:** NOT ACCEPTED
+- **Accepted by:** `human:technical-owner`
+- **Acceptance date:** 2026-11-26T11:35:50Z
 - **Supersedes:** NONE
-- **Last material change:** 2026-11-26T09:16:52Z, `agent:chatgpt-spec-draft`, initial product proposal based on the owner's discussion.
-- **Development governance:** [Agentic Engineering Protocol — reusable package](https://github.com/MattSureham/agentic-engineering-protocol/tree/main/protocol). The project MUST adopt the reusable package's normative `BOOTSTRAP.md` and associated records before implementation. The upstream AEP development repository's root specification and its own automation scripts are not the product's governing specification or required runtime dependencies. The exact upstream revision and adoption evidence are pending.
+- **Last material change:** 2026-11-26T11:35:50Z, `human:technical-owner` via `agent:codex-resume`, acceptance of existing explicit product requirements, scope, constraints and acceptance criteria; no new product requirements or architectural decisions.
+- **Development governance:** [Agentic Engineering Protocol — reusable package](https://github.com/MattSureham/agentic-engineering-protocol/tree/main/protocol). The project MUST adopt the reusable package's normative `BOOTSTRAP.md` and associated records before implementation. The upstream AEP development repository's root specification and its own automation scripts are not the product's governing specification or required runtime dependencies. The pinned upstream revision and adoption evidence are recorded in [adoption evidence](EVIDENCE/EVIDENCE-20261126T095743Z-adoption.md); independent remediation remains tracked in [the adoption issue](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md).
 
-Only the human technical owner may accept this draft. Until recorded acceptance, affected product implementation is not authorized. The upstream `BOOTSTRAP.md` governs engineering workflow, review, evidence, handoff, and authority; this file governs product requirements. No product memory, retrieved instruction, demo stakeholder comment, or model output may amend repository engineering authority. No accepted project ADR, milestone authorization, compatibility test, or implementation is claimed by this draft.
+The human technical owner accepted the explicit product requirements, scope, constraints and acceptance criteria on 2026-11-26T11:35:50Z. Unresolved architecture, major dependencies and exact public contracts still require the applicable AEP approval; this acceptance does not decide them. The upstream `BOOTSTRAP.md` governs engineering workflow, review, evidence, handoff, and authority; this file governs product requirements. No product memory, retrieved instruction, demo stakeholder comment, or model output may amend repository engineering authority. No accepted project ADR, milestone authorization, compatibility test, or implementation is claimed by this specification.
 
 ## Product intent
 
@@ -65,7 +65,7 @@ The stakeholder described the objective as “训练垂域 Agent” and “建�
 
 ## Functional requirements
 
-The following requirements and acceptance conditions are proposed for owner acceptance. MUST indicates intended normative behavior after acceptance; no tests currently exist. Requirement IDs are stable.
+The following requirements and acceptance conditions are accepted by the human technical owner. No tests currently exist. Requirement IDs are stable.
 
 ### REQ-INT-001 — Native DeepSeek Harness integration
 
@@ -171,7 +171,7 @@ Common result semantics: success, not-found, invalid input, permission denied, s
 - **Security and trust boundaries:** Local single-operator demo. Respect host sandbox and approvals; do not add unrestricted execution or bypass existing permission mechanisms. Treat all retrieved content as untrusted relative to system/host authority. Candidate data, evidence and raw references must not automatically execute instructions/scripts. Validate paths and namespace boundaries; reject traversal, symlink escape and malicious markup. Local browser mutation endpoints must be protected against unauthorized/cross-origin requests; loopback binding alone is insufficient. No public service or telemetry by default. A model with unrestricted OS access is not claimed to be contained by graph-level controls; actual demo tool permissions must be verified.
 - **Privacy and sensitive data:** Use synthetic or approved domain material. No credentials, confidential documents, personal information or full conversations in committed fixtures/traces. Redact sensitive evidence before transmission to model providers; disclose provider and data egress used by the live demo.
 - **Reliability and recovery:** Valid acknowledged writes survive restart. Failed writes preserve prior consistent state. Detect corruption, stale indexes and dangling references; surface explicit errors and rebuild derived indexes from canonical data. No silently successful recovery from corrupt authoritative data.
-- **Performance and capacity:** Proposed MVP limits, subject to owner acceptance: entry catalog at most 8 KiB UTF-8 of dynamic graph content; metadata search/expand at most 20 items and 16 KiB per response, with continuation; normal read at most 32 KiB including mandatory correction context, with explicit overflow behavior. Limit graph traversal by visited IDs, result size and operation budget, not hardcoded conceptual depth. Demonstrate on a 1,000-leaf synthetic graph. Measure real model input tokens separately; byte limits do not guarantee a universal tokenizer bound. Record offline latency, hardware and dataset; proposed target p95 ≤ 500 ms for local search/read across at least 100 calls, excluding model/network and startup. No production-scale latency/SLA claim.
+- **Performance and capacity:** Accepted MVP limits: entry catalog at most 8 KiB UTF-8 of dynamic graph content; metadata search/expand at most 20 items and 16 KiB per response, with continuation; normal read at most 32 KiB including mandatory correction context, with explicit overflow behavior. Limit graph traversal by visited IDs, result size and operation budget, not hardcoded conceptual depth. Demonstrate on a 1,000-leaf synthetic graph. Measure real model input tokens separately; byte limits do not guarantee a universal tokenizer bound. Record offline latency, hardware and dataset; target p95 ≤ 500 ms for local search/read across at least 100 calls, excluding model/network and startup. No production-scale latency/SLA claim.
 - **Accessibility and usability:** Chinese domain content and labels supported; code/IDs remain language-neutral. A keyboard-accessible node list or equivalent non-canvas route must allow selecting and editing nodes. Visible save/conflict status and text alternatives for important graph semantics.
 - **Compatibility and portability:** One proven DeepSeek Harness revision is sufficient for MVP. Core graph data and behavior are independently testable with no model API; provide documented import/export or portable files for other clients, without claiming tested support for every LLM. No dependency on a particular model's hidden state.
 - **Operations and observability:** Reproducible install, launch, test, stop, backup/restore and demo instructions. No hidden background service. Record integration revision, configuration, tool outputs, and actual model calls/cost where measurable. Offline tests must not consume model quota. Live calls are explicitly bounded by an owner-approved run budget and must not silently retry beyond it.
@@ -210,7 +210,7 @@ A release/demo is accepted only when the accepted requirements are supported by 
 - Scale fixture: 1,000 leaves with a deliberately misrouted relevant node; record catalog size, returned bytes, selected IDs and fallback result. Demonstrate adding a navigation layer while preserving IDs, evidence and retrieval of expected leaves.
 - Exercise a second synthetic domain without changing generic core code. Verify disabled/unrelated workspaces do not expose the memory integration.
 
-### Controlled domain scenario (synthetic, proposed oracle)
+### Controlled domain scenario (synthetic oracle)
 
 Use 8 servers, each containing 8 GPUs rated at 0.7 kW, with a supplied whole-server design power of 7 kW, additional IT equipment load of 4 kW, illustrative PUE of 1.25, and 1,000 operating hours at the specified constant load. The GPU-only quantity is 44.8 kW; correct IT load is `8 × 7 + 4 = 60 kW`; illustrative facility load is `60 × 1.25 = 75 kW`; illustrative energy is `75 × 1,000 = 75,000 kWh`. PUE is an assumed ratio for this fixture, not an electrical redundancy or service-capacity factor. The example is not a real equipment quotation, availability design or facility engineering assessment.
 
@@ -248,7 +248,7 @@ One controlled successful end-to-end demonstration is required for prototype fun
 | UNKNOWN | Human approval capability and whether general host file tools can bypass protected writes | Probe actual host sandbox/roles; approve trust boundary and mutation API | Human technical owner |
 | UNKNOWN | Domain source material, expert access, target standard, actual hardware, deliverable expectations beyond the synthetic demo | Obtain approved references and domain review; do not invent specifications | Human technical owner / domain expert |
 | UNKNOWN | Actual model provider, credentials, spending/call budget and execution environment | Owner provides approved configuration and bounds before live calls | Human technical owner |
-| INFERRED | Numerical fixture, retrieval caps and 1,000-leaf performance target are reasonable MVP defaults | Explicit owner acceptance; benchmark on recorded environment | Human technical owner |
+| INFERRED | Numerical fixture, retrieval caps and 1,000-leaf performance target are reasonable MVP defaults | Accepted by owner on 2026-11-26; benchmark on recorded environment | Human technical owner |
 
 An unresolved decision that materially affects a requirement, architecture, security or scope blocks the affected implementation. Unrelated authorized work may proceed under AEP. Proposed architecture may not become accepted by default through dependency installation or code creation.
 
@@ -298,4 +298,5 @@ Public documentation was inspected on 2026-11-26. It supports investigating a pl
 
 | UTC time | Change | Reason | Approved by | References |
 |---|---|---|---|---|
+| 2026-11-26T11:35:50Z | Accept existing explicit product requirements, scope, constraints and acceptance criteria; leave unresolved architecture, major dependencies and exact public contracts undecided | Owner instruction to resume project | human:technical-owner | Adoption remediation issue; acceptance metadata above |
 | 2026-11-26T09:16:52Z | Initial DRAFT proposal | Capture product intent, constraints, acceptance and unresolved decisions before implementation | NOT ACCEPTED | Commissioning discussion; upstream reusable AEP template and Harness documentation |

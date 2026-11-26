@@ -7,8 +7,8 @@
 - Authority: HUMAN (owner authorized this adoption and collision mapping, not product or architectural approval)
 - Review: INDEPENDENT (durable repository state and protocol discovery)
 - Created UTC: 2026-11-26T09:57:43Z
-- Updated UTC: 2026-11-26T10:30:34Z
-- Requirements: [PROJECT_SPEC.md](../PROJECT_SPEC.md), DRAFT
+- Updated UTC: 2026-11-26T11:35:50Z
+- Requirements: [PROJECT_SPEC.md](../PROJECT_SPEC.md), ACCEPTED; scope and decision boundaries there
 - ADRs: NONE; Milestone: NONE
 - Evidence: [adoption evidence](../EVIDENCE/EVIDENCE-20261126T095743Z-adoption.md)
 
@@ -67,3 +67,25 @@ No product implementation is authorized. Fresh-session bridge conformance is unv
 
 ## Review activity
 - 2026-11-26T10:30:34Z — agent:codex-independent-review-20261126 — REVIEW → BLOCKED: independent CHANGES_REQUIRED, 2 material findings; review records only; no fix authority. Historical “review pending” paragraphs above describe the earlier state.
+
+## Remediation update — 2026-11-26T11:35:50Z — agent:codex-resume
+The human technical owner explicitly authorized bounded repair of the recorded adoption findings and accepted the specification's explicit requirements, scope, constraints and acceptance criteria; architecture, major dependencies and exact public contracts remain subject to approval. Acceptance is persisted in [PROJECT_SPEC.md](../PROJECT_SPEC.md). Earlier draft and no-fix-authority statements above are historical.
+
+F1: appended host-provided adapter scope, policy provenance, repository authority boundary and unavailable-tool handling to AGENTS.md while preserving the original memory instruction. Candidate resolution, not yet independently approved. F2: a fresh read-only Codex CLI ordinary-request conformance run was attempted; see [remediation evidence](../EVIDENCE/EVIDENCE-20261126T113550Z-adoption-remediation.md). An incomplete or interrupted run is not activation evidence. This issue remains BLOCKED from REVIEW pending successful F2 evidence and independent re-review; do not start product implementation before adoption closure as instructed by the owner. No product ADR is accepted; milestone pipeline remains NOT APPLICABLE.
+
+### 2026-11-26T11:35:50Z onward — agent:independent-readoption-review
+- Reviewed target: working tree based on `ff6cb69`, uncommitted AGENTS.md and PROJECT_SPEC.md remediation, before final record synchronization.
+- Scope/procedure: directly read BOOTSTRAP, specification (output partially truncated), prior review and actual diffs, status, README discovery requirements; `git diff --check`.
+- Findings: F1 clarification addresses the originally identified scope/authority/fallback gap; no new product requirement apparent in acceptance diff. F2 remains open without fresh host success trace. At review time operational records were stale and required synchronization and post-write evidence.
+- Limitations: partial specification output; this review did not inspect the subsequently updated record set or constitute a fresh-host test; identity label is not authenticated.
+- Open material findings: F2 and record reconciliation at review time.
+- Evidence: [remediation evidence](../EVIDENCE/EVIDENCE-20261126T113550Z-adoption-remediation.md).
+- Disposition: BLOCKED
+- Prior-round resolution: F1 content addressed provisionally; F2 remains unresolved. Re-review the final records and any successful F2 trace before closure.
+
+### 2026-11-26T11:35:50Z onward — agent:independent-readoption-review — follow-up
+- Target: `ff6cb69` plus then-current uncommitted worktree; reviewed issue, HANDOFF, HUMAN_CHECKPOINT, remediation evidence and `git diff --check` (exit 0).
+- Findings: F1 content addressed; specification acceptance and current state synchronized with prior text retained as history. F2 remains unresolved; no host trace or bootstrap-read evidence. Review identified absence of recorded post-write content reads and stale issue metadata; both were addressed subsequently by the implementor and are not independently re-reviewed in this round.
+- Limitations: no fresh-session test; reviewer label is not identity authentication. Target predated the subsequent evidence append and metadata update.
+- Disposition: BLOCKED
+- Prior-round resolution: record state synchronized; F2 still blocks closure.
