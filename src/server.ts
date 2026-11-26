@@ -1,0 +1,17 @@
+import { createServer } from 'node:http';
+import { MemoryCore } from './core.ts';
+const path=process.argv[2]; if (!path?.startsWith('/')) throw new Error('Provide an absolute database path');
+const port=Number(process.env.DOMAIN_MEMORY_PORT ?? '4318'); if (!Number.isInteger(port)||port<1024||port>65535) throw new Error('invalid port');
+const db=new MemoryCore(path);
+const page=`<!doctype html><html lang="zh"><meta charset="utf-8"><title>领域知识</title><style>body{font:16px system-ui;max-width:65rem;margin:2rem auto;padding:0 1rem}button,input{font:inherit;padding:.4rem}li{margin:.5rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}aside{background:#fff0cf;padding:1rem}</style><h1>领域知识图谱</h1><aside>只读预览：可信人工编辑和审批尚不可用。不要将本页面作为已完成的编辑器。</aside><label>搜索 <input id="q"></label> <button id="search">搜索</button> <button id="more" disabled>更多</button><p id="error" role="alert"></p><ul id="results"></ul><h2>详情</h2><pre id="detail">选择节点</pre><script>
+const q=document.querySelector('#q'), results=document.querySelector('#results'), error=document.querySelector('#error'), detail=document.querySelector('#detail');
+let nextOffset=null; async function search(offset=0){try{error.textContent='';const r=await fetch('/api/search?q='+encodeURIComponent(q.value)+'&offset='+offset);if(!r.ok)throw Error(await r.text());const data=await r.json();if(offset===0)results.replaceChildren();nextOffset=data.nextOffset;document.querySelector('#more').disabled=nextOffset===null;for(const n of data.items){const li=document.createElement('li'),b=document.createElement('button');b.textContent=n.title+' — '+n.summary;b.onclick=async()=>{const x=await fetch('/api/read?id='+encodeURIComponent(n.id));detail.textContent=x.ok?JSON.stringify(await x.json(),null,2):await x.text()};li.append(b);results.append(li)}}catch(e){error.textContent=String(e)}}document.querySelector('#search').onclick=()=>search(0);document.querySelector('#more').onclick=()=>search(nextOffset);
+</script></html>`;
+const server=createServer((req,res)=>{
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"); res.setHeader('X-Content-Type-Options','nosniff'); res.setHeader('Cache-Control','no-store');
+  if(req.method!=='GET'){res.writeHead(405).end('read only');return;}
+  if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host??'')){res.writeHead(403).end('invalid host');return;}
+  try { const u=new URL(req.url??'/',`http://127.0.0.1:${port}`); if(u.pathname==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(page);return;} res.setHeader('Content-Type','application/json; charset=utf-8'); if(u.pathname==='/api/search'){res.end(JSON.stringify(db.search(u.searchParams.get('q')??'',20,undefined,Number(u.searchParams.get('offset')??0))));return;} if(u.pathname==='/api/read'){const id=u.searchParams.get('id')??'';const n=db.get(id);res.end(JSON.stringify(n?.kind==='correction'&&n.status!=='active'?{node:n,targets:db.db.prepare("SELECT source FROM edges WHERE target=? AND type='corrected_by'").all(id),complete:false,reason:`correction status: ${n.status}; not active guidance`}:db.read(id)));return;} res.writeHead(404).end('{}'); } catch { res.writeHead(400).end('{"error":"invalid request"}'); }
+});
+server.listen(port,'127.0.0.1',()=>console.log(`Read-only preview: http://127.0.0.1:${port}`));
+process.on('SIGTERM',()=>server.close(()=>db.close()));

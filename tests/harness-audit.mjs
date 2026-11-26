@@ -1,0 +1,3 @@
+export const name='domain-memory-audit';
+export const inject=['tools','systemPrompt'];
+export function apply(ctx){setTimeout(async()=>{try{const a=await ctx.systemPrompt.assemble();const names=ctx.tools.schemas().map(x=>x.name);const r=await ctx.tools.execute({calls:[{type:'tool-call',id:'integration-1',name:'memory_search',arguments:JSON.stringify({query:'PUE'})}],signal:new AbortController().signal}); console.error('DOMAIN_INTEGRATION',JSON.stringify({registered:names.includes('memory_search'),entry:JSON.stringify(a).includes('Domain memory is available'),result:r}));}catch(e){console.error('DOMAIN_INTEGRATION_ERROR',String(e))}},800)}

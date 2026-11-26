@@ -4,21 +4,33 @@ Read [BOOTSTRAP.md](BOOTSTRAP.md) completely before using this snapshot.
 
 ## Current State
 
-- Updated UTC: 2026-11-26T12:02:00Z; base `6485cef` on main tracking origin/main locally; modified adoption issue, HANDOFF and HUMAN_CHECKPOINT and untracked session evidence; unrelated `.DS_Store` preserved. Inspect current status before relying on this snapshot. Evidence cutoff: [session evidence](EVIDENCE/EVIDENCE-20261126T120100Z-session-discovery.md) and independent review in the [adoption issue](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md). External upstream refs have not been refreshed. Stale on revision, dirty paths, evidence, external references or live-task change.
-- 2026-11-26T12:05Z update: new technical discovery issue, evidence and proposed ADR; HUMAN_CHECKPOINT also modified. Snapshot file inventory above predates these additions; check git status. Upstream HEAD `4b399c39a6d1479cd84ca591b4d7c88e24d38a96` checked at 12:02Z; refresh before use. Archive and shallow-clone attempts did not complete; no live background task.
-- Adoption CLOSED after independent APPROVED; F2 applies only to recorded VS Code `0.163.0-alpha.10.2` profile. Other profiles require conformance or manual onboarding.
-- Accepted product specification; no product implementation, tests, accepted ADR or authorized machine milestone. Architecture, host compatibility, interfaces and live-run budget remain unresolved. No non-terminal background tasks.
-
-- 2026-11-26T13:33Z update: owner directs complete project independence from memoryd, recorded in PROJECT_SPEC; local adapter removed without changing native bridge. Independent review APPROVED the bridge/spec change. User-level `/Users/matthew/.codex/AGENTS.md` still contains an external adapter instruction and may be injected by a host; this session follows the owner's newer project direction. No global configuration was changed. See [evidence](EVIDENCE/EVIDENCE-20261126T133325Z-repository-independence.md). Earlier memory-adapter activity remains historical.
-- Pinned Harness extension documentation read; no actual registration or invocation verified. Archive retry timed out; candidate needs compatible Node/pnpm and source before an offline probe. [Evidence](EVIDENCE/EVIDENCE-20261126T120500Z-harness-discovery.md). Pre-existing uncommitted adoption and technical-discovery records were preserved. No background task remains after the 60-second curl timeout.
+- Snapshot: 2026-11-26T14:23:25Z onward; base `8976d26950b1b156fa56670f4ca157c67fb2bb87`, main, substantial uncommitted files from prior and current participants; inspect `git status --short --branch`, do not discard work. Evidence cutoff [initial product evidence](EVIDENCE/EVIDENCE-20261126T142325Z-initial-product.md). Stale on revision, branch, dirty-path, evidence, external-reference or background-task changes. External release probe [here](EVIDENCE/EVIDENCE-20261126T134930Z-published-harness-probe.md).
+- Owner approved SPEC and architecture, including published Harness `0.2.2-rc.5`, TypeScript, SQLite and fail-closed approval. Independent reviewers APPROVED architecture direction and arithmetic module only; no full product approval. No paid model calls authorized.
+- Current partial code: SQLite nodes/edges, pagination, pending corrections and persistence, limited domain seed, plugin, read-only HTML preview. True Harness programmatic search ran against `sdk-minimal`; actual model interaction, per-workspace isolation and security remain UNKNOWN. Skills are withheld/incomplete following a reproduced inactive-correction leak; full bounded context resolution is not implemented.
+- High-severity remaining work: trusted human approval and editable interface, correction activation and reuse, import/export, revision restore, cross-workspace isolation, complete graph and domain package, clean setup and all acceptance gates. No product release claimed. [PRODUCT.md](PRODUCT.md) is a limited prototype guide.
+- Runtime used for checks is `/tmp/domain-memory-probe-20261126/node/bin/node` (Node 24.22.3); Harness test runtime at `/tmp/domain-memory-probe-20261126/runtime` is temporary. Project npm dependencies installed locally and lockfile created. No known non-terminal background task; recheck if new evidence appears.
 
 ## Active Issues
-- [Technical discovery](ISSUES/ISSUE-20261126T120500Z-technical-discovery.md) — INVESTIGATING; preliminary candidate host revision, architecture proposal and delivery increments; offline probe and decisions pending.
+- [Initial product](ISSUES/ISSUE-20261126T142325Z-initial-product.md) — IMPLEMENTING, HIGH, authority HUMAN, review INDEPENDENT; substantial product functionality and final review outstanding.
+- [Technical discovery](ISSUES/ISSUE-20261126T120500Z-technical-discovery.md) — INVESTIGATING; workspace binding, trusted approval and external contracts remain unresolved.
 
 ## Next Action
-Acquire the candidate pinned Harness source and run a disposable offline extension registration, prompt, isolation and disposal probe using its declared compatible runtime; record actual results before any architecture approval or product implementation.
+Implement and independently verify bounded mandatory skill-context resolution that excludes inactive corrections and surfaces conflicts, then continue the remaining authorized product work.
 
 ## Recent Activity
+### 2026-11-26T14:23Z onward — agent:codex-product-implementation
+- Preserved prior uncommitted ADR/probes and calculator; independent reviewers approved architecture direction and arithmetic scope. Built partial core, native plugin, seed and read-only HTTP preview; 15 offline tests pass and a real Harness registry dispatched a search. [Evidence](EVIDENCE/EVIDENCE-20261126T142325Z-initial-product.md).
+- Reviewer found inactive correction leak and unbounded traversal; withheld skill bodies and added explicit graph guard. Containment received a limited independent APPROVED; full product review remains required.
+
+### 2026-11-26T14:13Z — agent:codex-implementation
+- Persisted owner-approved architecture and spec directions, completed isolated SQLite rollback/reopen spike, implemented domain calculator with five passing tests and strict typecheck. Independent reviews remain pending. [Evidence](EVIDENCE/EVIDENCE-20261126T141200Z-owner-architecture-and-spike.md).
+
+### 2026-11-26T13:53Z — agent:codex-published-probe
+- Confirmed same-host agent-scoped prompt/tool visibility and disposal with different cwd values; automatic workspace binding and trust remain open. [Evidence](EVIDENCE/EVIDENCE-20261126T134930Z-published-harness-probe.md).
+
+### 2026-11-26T13:51Z — agent:codex-published-probe
+- Prepared isolated Node 24 and published Harness RC; recorded real probe and limitations. Consolidated candidate architecture and proposed implementation phases; no product code or live model call. [Evidence](EVIDENCE/EVIDENCE-20261126T134930Z-published-harness-probe.md).
+
 ### 2026-11-26T13:33:25Z onward — agent:codex-memory-boundary
 - Recorded owner-approved project independence, removed local adapter, preserved AEP bridge and historical records. Independent reviewer APPROVED bridge/spec changes after a correction. [Evidence](EVIDENCE/EVIDENCE-20261126T133325Z-repository-independence.md).
 - Retrieved pinned Harness documentation; bounded source archive transfer timed out. Product compatibility and execution remain unverified; local tool versions incompatible with upstream declaration. No product implementation or dependencies installed.
