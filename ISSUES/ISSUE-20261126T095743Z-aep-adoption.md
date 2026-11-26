@@ -1,7 +1,7 @@
 # ISSUE-20261126T095743Z-aep-adoption — AEP adoption and independent review
 
 ## Metadata
-- Status: BLOCKED
+- Status: CLOSED
 - Severity: MEDIUM
 - Owner: agent:codex-adoption
 - Authority: HUMAN (owner authorized this adoption and collision mapping, not product or architectural approval)
@@ -89,3 +89,18 @@ F1: appended host-provided adapter scope, policy provenance, repository authorit
 - Limitations: no fresh-session test; reviewer label is not identity authentication. Target predated the subsequent evidence append and metadata update.
 - Disposition: BLOCKED
 - Prior-round resolution: record state synchronized; F2 still blocks closure.
+
+
+## Session discovery evidence — 2026-11-26T12:01:00Z — agent:codex-session-discovery
+The owner authorized inspection of the already running fresh session and independent review without a nested session. [Session evidence](../EVIDENCE/EVIDENCE-20261126T120100Z-session-discovery.md) records the host-tagged bridge, ordinary request, complete first bootstrap read and completed first task. This is a candidate resolution of F2 for the recorded VS Code host/version profile, not a claim about other profiles. F1 and the final records also require independent disposition. Restore BLOCKED from REVIEW if material evidence or authority is missing. No product implementation may start before adoption closure.
+
+### 2026-11-26T12:01:15Z — agent:codex-adoption-independent-review
+- Reviewed target: `6485cef73d66db53808d7c039df6ef982d57828d` on main plus the then-current uncommitted HANDOFF and adoption issue changes and new session-discovery evidence; unrelated `.DS_Store` excluded. This reviewer is a separate participant and did not implement adoption or the remediation; attribution does not authenticate identity.
+- Scope and authority: independent review of adoption, F1/F2 and final records; read complete BOOTSTRAP, PROJECT_SPEC (including accepted status and empty authorized milestone contract), AGENTS, adoption issue, prior review/remediation and new session evidence, HANDOFF and README discovery criteria; ADR directory contains only the template and no product contracts/tests exist. No product architecture, implementation or live Harness review is implied.
+- Checks: inspected `git status`, `git log`, `git diff --check` (no errors), README discovery clauses, and parsed the locally recorded session JSONL. Confirmed session metadata `vscode`, `codex_cli_rs`, version `0.163.0-alpha.10.2`, project cwd; injected message has `agents_md.instructions` and contains the current bridge; ordinary request is tagged `user.text`. First tool invocation was `cat BOOTSTRAP.md`, with matching call/output IDs; concatenating output text blocks contains the complete current file verbatim, SHA-256 `8390f31bc72ff43a6841f61fc20815354b6291908cd370e8b792d06c48ef3d34`. `task_complete` preceded the supplementary request. See [session evidence](../EVIDENCE/EVIDENCE-20261126T120100Z-session-discovery.md) for reproduction and limitations.
+- Findings and prior resolution: F1 resolved for this bridge: its host-provided scope, repository/host precedence, provenance and unavailable-tool fallback are explicit; no memoryd product dependency is introduced. F2 resolved for the recorded host/version/mode profile: the ordinary request, tagged automatic bridge delivery, complete first bootstrap read and completed task are supported by the pre-supplementary-request trace. Bridge-trigger causation is inferred from ordering and content; internal loader mechanics and manual initiation are not independently authenticated. Earlier incomplete CLI runs remain incomplete, not passes. The earlier final-record synchronization and post-write concerns are addressed by the remediation evidence and current record inspection. Historical contradictory state in older paragraphs is explicitly marked superseded or timestamped; the current HANDOFF awaits this review outcome.
+- Open material findings: 0. Residual risks / limitations: raw session is local, growing, potentially sensitive and may not remain portable; evidence preserves a minimal reproducible description rather than full private transcript. Results do not extend to other hosts or versions. Product tests, compatibility probes and accepted product ADRs do not exist and were not reviewed as adoption deliverables. No nested Codex session was launched.
+- Disposition: APPROVED
+
+## Closure — 2026-11-26T12:02:00Z — agent:codex-session-discovery
+Independent disposition APPROVED with zero material findings; F1 resolved and F2 supported only for recorded VS Code profile. Verification and limitations are recorded above and in the linked evidence. Adoption closed; other profiles remain manual until individually verified.

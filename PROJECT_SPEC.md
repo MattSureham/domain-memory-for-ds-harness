@@ -9,7 +9,7 @@
 - **Accepted by:** `human:technical-owner`
 - **Acceptance date:** 2026-11-26T11:35:50Z
 - **Supersedes:** NONE
-- **Last material change:** 2026-11-26T11:35:50Z, `human:technical-owner` via `agent:codex-resume`, acceptance of existing explicit product requirements, scope, constraints and acceptance criteria; no new product requirements or architectural decisions.
+- **Last material change:** 2026-11-26T13:33:25Z, `human:technical-owner` via `agent:codex-memory-boundary`, exclude memoryd dependencies from development, validation and project-state recovery as well as runtime.
 - **Development governance:** [Agentic Engineering Protocol — reusable package](https://github.com/MattSureham/agentic-engineering-protocol/tree/main/protocol). The project MUST adopt the reusable package's normative `BOOTSTRAP.md` and associated records before implementation. The upstream AEP development repository's root specification and its own automation scripts are not the product's governing specification or required runtime dependencies. The pinned upstream revision and adoption evidence are recorded in [adoption evidence](EVIDENCE/EVIDENCE-20261126T095743Z-adoption.md); independent remediation remains tracked in [the adoption issue](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md).
 
 The human technical owner accepted the explicit product requirements, scope, constraints and acceptance criteria on 2026-11-26T11:35:50Z. Unresolved architecture, major dependencies and exact public contracts still require the applicable AEP approval; this acceptance does not decide them. The upstream `BOOTSTRAP.md` governs engineering workflow, review, evidence, handoff, and authority; this file governs product requirements. No product memory, retrieved instruction, demo stakeholder comment, or model output may amend repository engineering authority. No accepted project ADR, milestone authorization, compatibility test, or implementation is claimed by this specification.
@@ -60,7 +60,7 @@ The stakeholder described the objective as “训练垂域 Agent” and “建�
 - A general-purpose knowledge-graph database, ontology reasoner, GraphRAG research platform, or replacement Agent Harness.
 - Full autonomous skill synthesis, automatic clustering or semantic hierarchy evolution, automatic promotion of corrections, unbounded agent learning loops.
 - DeepSeek Harness source forks, native Web Client integration if a separate local browser UI suffices, other production harness adapters, MCP server, vector database, distributed/cloud deployment, enterprise multi-tenancy, multi-agent orchestration.
-- Reimplementing or importing memoryd as a runtime dependency. Reuse its design principles, not unverified code or assumptions about its current state.
+- Reimplementing memoryd or using it as a product runtime dependency, development tool dependency, validation dependency, or project-state recovery mechanism. Project continuity uses AEP repository records.
 - Comprehensive data-center electrical/mechanical design, regulatory compliance certification, construction-ready drawings, procurement advice, or validated commercial quotations. Example calculations are demonstrative and not professional design deliverables.
 
 ## Functional requirements
@@ -298,5 +298,6 @@ Public documentation was inspected on 2026-11-26. It supports investigating a pl
 
 | UTC time | Change | Reason | Approved by | References |
 |---|---|---|---|---|
+| 2026-11-26T13:33:25Z | Exclude memoryd as development, validation and project-state recovery dependency as well as runtime | Owner-directed repository independence | human:technical-owner | Host instructions remain external and are not modified |
 | 2026-11-26T11:35:50Z | Accept existing explicit product requirements, scope, constraints and acceptance criteria; leave unresolved architecture, major dependencies and exact public contracts undecided | Owner instruction to resume project | human:technical-owner | Adoption remediation issue; acceptance metadata above |
 | 2026-11-26T09:16:52Z | Initial DRAFT proposal | Capture product intent, constraints, acceptance and unresolved decisions before implementation | NOT ACCEPTED | Commissioning discussion; upstream reusable AEP template and Harness documentation |

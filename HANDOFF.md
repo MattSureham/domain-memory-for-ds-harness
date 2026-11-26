@@ -4,22 +4,34 @@ Read [BOOTSTRAP.md](BOOTSTRAP.md) completely before using this snapshot.
 
 ## Current State
 
-- Updated UTC: 2026-11-26T11:35:50Z onward; base HEAD `ff6cb69` on main, origin/main at prior state; inspect `git status --short --branch` for exact current dirty files. Unrelated `.DS_Store` remains untracked; preserve it. Subsequent commits make this snapshot stale until reconciled.
-- Evidence cutoff: [remediation](EVIDENCE/EVIDENCE-20261126T113550Z-adoption-remediation.md); earlier [independent review](EVIDENCE/EVIDENCE-20261126T103000Z-adoption-review.md).
-- External check: AEP fixed source `7a894a102e39bcf488936ab7bbedbbbc60cbaac3`; remote state requires refresh before reliance.
-- Stale when revision/branch or dirty paths differ, newer evidence changes claims, external reference changes, a task is unreconciled, or higher authority conflicts. Reconcile affected claims rather than changing timestamp alone.
-- CONFIRMED: human owner accepted the explicit product requirements, scope, constraints and acceptance criteria in [PROJECT_SPEC.md](PROJECT_SPEC.md). No accepted ADR or implementation milestone exists; unresolved architecture, major dependencies and public contract details require appropriate owner approval.
-- CONFIRMED: prior adoption review required changes. Memoryd boundary clarification is provisionally addressed and independently inspected; discovery conformance remains unproven. A read-only Codex CLI fresh session was attempted twice but interrupted without a completed trace. See [issue](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md) and evidence. Latest independent disposition: BLOCKED.
-- Constraints: owner authorizes implementation after adoption closes and prerequisites are satisfied. Do not begin product development until then. Do not treat product approval as architecture, major dependency, exact interface, paid live-run budget, or ADR approval. Manual onboarding via PROMPTS remains the fallback, not proof of automatic activation.
-- Unverified complexity: external host memory adapter availability and activation conformance; no product implementation or tests exist. No non-terminal background tasks remain.
+- Updated UTC: 2026-11-26T12:02:00Z; base `6485cef` on main tracking origin/main locally; modified adoption issue, HANDOFF and HUMAN_CHECKPOINT and untracked session evidence; unrelated `.DS_Store` preserved. Inspect current status before relying on this snapshot. Evidence cutoff: [session evidence](EVIDENCE/EVIDENCE-20261126T120100Z-session-discovery.md) and independent review in the [adoption issue](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md). External upstream refs have not been refreshed. Stale on revision, dirty paths, evidence, external references or live-task change.
+- 2026-11-26T12:05Z update: new technical discovery issue, evidence and proposed ADR; HUMAN_CHECKPOINT also modified. Snapshot file inventory above predates these additions; check git status. Upstream HEAD `4b399c39a6d1479cd84ca591b4d7c88e24d38a96` checked at 12:02Z; refresh before use. Archive and shallow-clone attempts did not complete; no live background task.
+- Adoption CLOSED after independent APPROVED; F2 applies only to recorded VS Code `0.163.0-alpha.10.2` profile. Other profiles require conformance or manual onboarding.
+- Accepted product specification; no product implementation, tests, accepted ADR or authorized machine milestone. Architecture, host compatibility, interfaces and live-run budget remain unresolved. No non-terminal background tasks.
+
+- 2026-11-26T13:33Z update: owner directs complete project independence from memoryd, recorded in PROJECT_SPEC; local adapter removed without changing native bridge. Independent review APPROVED the bridge/spec change. User-level `/Users/matthew/.codex/AGENTS.md` still contains an external adapter instruction and may be injected by a host; this session follows the owner's newer project direction. No global configuration was changed. See [evidence](EVIDENCE/EVIDENCE-20261126T133325Z-repository-independence.md). Earlier memory-adapter activity remains historical.
+- Pinned Harness extension documentation read; no actual registration or invocation verified. Archive retry timed out; candidate needs compatible Node/pnpm and source before an offline probe. [Evidence](EVIDENCE/EVIDENCE-20261126T120500Z-harness-discovery.md). Pre-existing uncommitted adoption and technical-discovery records were preserved. No background task remains after the 60-second curl timeout.
 
 ## Active Issues
-- [ISSUE-20261126T095743Z-aep-adoption](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md) — BLOCKED from REVIEW, MEDIUM, authority HUMAN, review INDEPENDENT; F2 fresh-host conformance and final independent re-review remain unresolved.
+- [Technical discovery](ISSUES/ISSUE-20261126T120500Z-technical-discovery.md) — INVESTIGATING; preliminary candidate host revision, architecture proposal and delivery increments; offline probe and decisions pending.
 
 ## Next Action
-Run a fresh ordinary-request read-only Codex session to completion, preserve its host/version/mode and discovery trace as evidence, then submit that evidence and final records for independent re-review; do not start product implementation until adoption closes.
+Acquire the candidate pinned Harness source and run a disposable offline extension registration, prompt, isolation and disposal probe using its declared compatible runtime; record actual results before any architecture approval or product implementation.
 
 ## Recent Activity
+### 2026-11-26T13:33:25Z onward — agent:codex-memory-boundary
+- Recorded owner-approved project independence, removed local adapter, preserved AEP bridge and historical records. Independent reviewer APPROVED bridge/spec changes after a correction. [Evidence](EVIDENCE/EVIDENCE-20261126T133325Z-repository-independence.md).
+- Retrieved pinned Harness documentation; bounded source archive transfer timed out. Product compatibility and execution remain unverified; local tool versions incompatible with upstream declaration. No product implementation or dependencies installed.
+
+### 2026-11-26T12:05:00Z — agent:codex-session-discovery
+- Started [technical discovery](ISSUES/ISSUE-20261126T120500Z-technical-discovery.md); captured candidate revision, source/timeouts and local runtime mismatch. Drafted a proposed architecture ADR and delivery increments; no product code or live call.
+
+### 2026-11-26T12:02:00Z — agent:codex-session-discovery
+- Closed adoption after independent APPROVED; discovery evidence covers only the recorded host profile.
+
+### 2026-11-26T12:01:00Z — agent:codex-session-discovery
+- Inspected existing fresh-session JSONL; recorded the tagged bridge, ordinary request, complete bootstrap tool output and first-task completion. Submitted candidate evidence for independent review.
+
 ### 2026-11-26T11:35:50Z onward — agent:codex-resume — remediation implementor
 - Persisted owner approval of existing explicit requirements in PROJECT_SPEC and clarified host memory adapter boundaries in AGENTS.md; retained original memory instruction.
 - Attempted ordinary-request read-only fresh Codex sessions; interrupted without completed evidence. Independent participant found F1 substantially addressed but disposition BLOCKED because F2 and then-stale records required resolution. [Evidence](EVIDENCE/EVIDENCE-20261126T113550Z-adoption-remediation.md).
