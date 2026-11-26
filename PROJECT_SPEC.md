@@ -2,6 +2,12 @@
 
 > Working product name: Domain Memory Studio (not a branding decision). This document defines the product contract for a repository adopting the Agentic Engineering Protocol (AEP). It is not an implementation plan, an accepted ADR, or a record of completed work.
 
+> **Project governance update:** The human technical owner suspended AEP for this project. References below to AEP, BOOTSTRAP, ADR approval, issue workflows, review gates, or milestone authorization are historical and do not impose development workflow requirements. The functional, safety, data, and acceptance requirements remain product targets; this update does not claim they have been met. Do not use memoryd.
+
+## 首次 Prototype 的人类技术负责人决定
+
+当前交付采用本地单用户、可信参与者模式。AEP 的全部强制流程及独立审查门禁暂停；无需可信人工身份认证即可通过本地图谱界面和 Agent 插件编辑节点、关系及纠错并使其生效。Skill 读取须区分历史错误描述与当前有效指导。首次验收要求真实持久化图谱、节点和关系创建/编辑/删除、分层检索与纠错加载、算力中心示例、跨 Harness Session 读取以及可重复的离线集成测试。生产级安全、可信审批身份及完整工作区隔离保留为后续目标。不能将未执行的模型调用或测试描述为已完成；付费模型调用仍须事先授权。与本段冲突的旧版首次交付前置条件暂不适用，其他产品目标保留。
+
 ## Authority and status
 
 - **Status:** `ACCEPTED`

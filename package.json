@@ -3,7 +3,21 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24.9.0"},
-  "scripts": {"test": "node --test tests/*.test.ts"},
-  "dependencies": {"@deepseek-ai/dsh-tools": "0.2.2-rc.5"}
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "init": "node scripts/init.ts",
+    "editor": "node scripts/editor.ts",
+    "export": "node src/transfer.ts export",
+    "import": "node src/transfer.ts import"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.5"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.1"
+  }
 }

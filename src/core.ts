@@ -38,20 +38,20 @@ export class MemoryCore {
     const id=input.id ?? randomUUID(); const existing=this.get(id);
     const status=input.status ?? (input.kind==='correction' ? 'pending' : 'draft');
     if (!statuses.has(status)) throw new Error('invalid status');
-    // No caller may assert human approval while authentication is unresolved.
-    if ((input.kind==='correction' && status==='active') || existing?.status==='active' || (existing && existing.kind!==input.kind)) throw new Error('human approval unavailable');
+    // Trusted local prototype: both UI and agent may change status; node kind stays stable.
+    if (existing && existing.kind!==input.kind) throw new Error('cannot change node kind');
     if (input.kind==='correction') required(input.applicability, 'applicability', 4096);
     return this.transact(expected,'put', rev => {
       this.db.prepare('INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind,title=excluded.title,summary=excluded.summary,body=excluded.body,status=excluded.status,applicability=excluded.applicability,revision=excluded.revision').run(id,input.kind,input.title,input.summary,input.body,status,input.applicability ?? '',rev);
       return {id,revision:rev,before:existing ?? null,after:{id,kind:input.kind,title:input.title,summary:input.summary,body:input.body,status,applicability:input.applicability ?? "",revision:rev}};
     });
   }
-  submitCorrection(target: string, input: { title:string; summary:string; body:string; applicability:string; evidence:string }, expected:number) {
+  submitCorrection(target: string, input: { title:string; summary:string; body:string; applicability:string; evidence:string; error?:string }, expected:number) {
     identifier(target); required(input.title,'title',512); required(input.summary,'summary',4096); required(input.body,'body'); required(input.applicability,'applicability',4096); required(input.evidence,'evidence',4096);
     return this.transact(expected,'feedback', rev => {
       if (!this.get(target)) throw new Error('target not found');
       const id=randomUUID();
-      const body=JSON.stringify({ guidance:input.body, evidence:input.evidence });
+      const body=JSON.stringify({ historical_error:input.error ?? '', guidance:input.body, evidence:input.evidence });
       this.db.prepare('INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?)').run(id,'correction',input.title,input.summary,body,'pending',input.applicability,rev);
       this.db.prepare('INSERT INTO edges VALUES (?,?,?)').run(target,id,'corrected_by');
       return {id, target, status:'pending', actor:'model-origin-unverified', observation:{title:input.title,summary:input.summary,body:input.body,applicability:input.applicability,evidence:input.evidence}};
@@ -66,6 +66,25 @@ export class MemoryCore {
       }
       this.db.prepare('INSERT INTO edges VALUES (?,?,?)').run(edge.from,edge.to,edge.type); return edge;
     });
+  }
+  unlink(edge: Edge, expected: number) {
+    identifier(edge.from);identifier(edge.to);if(!relations.has(edge.type))throw new Error('invalid relation');
+    return this.transact(expected,'unlink',()=>{const result=this.db.prepare('DELETE FROM edges WHERE source=? AND target=? AND type=?').run(edge.from,edge.to,edge.type);if(Number(result.changes)!==1)throw new Error('relation not found');return edge;});
+  }
+  remove(id:string, expected:number) {
+    identifier(id);
+    return this.transact(expected,'delete',()=>{
+      const node=this.get(id); if(!node) throw new Error('not found');
+      const edges=this.db.prepare('SELECT source,target,type FROM edges WHERE source=? OR target=?').all(id,id);
+      this.db.prepare('DELETE FROM edges WHERE source=? OR target=?').run(id,id);
+      this.db.prepare('DELETE FROM nodes WHERE id=?').run(id);
+      return {node,edges};
+    });
+  }
+  trace(id:string) {
+    if(!this.get(id))throw new Error('not found');
+    const edges=this.db.prepare('SELECT source,target,type FROM edges WHERE source=? OR target=? ORDER BY type,source,target LIMIT 101').all(id,id);
+    return {id,revision:this.revision(),edges:edges.slice(0,100),truncated:edges.length>100};
   }
   get(id:string): any { identifier(id); return this.db.prepare('SELECT * FROM nodes WHERE id=?').get(id); }
   list(limit=20) { if(!Number.isInteger(limit)||limit<1||limit>20) throw new Error('invalid limit'); return this.db.prepare('SELECT id,kind,title,summary,status,revision FROM nodes ORDER BY id LIMIT ?').all(limit); }
@@ -84,14 +103,58 @@ export class MemoryCore {
     return this.page(rows,limit,offset);
   }
   expand(id:string, limit=20, offset=0) { identifier(id); if(!Number.isInteger(limit)||limit<1||limit>20||!Number.isSafeInteger(offset)||offset<0) throw new Error('invalid limit or offset'); const rows=this.db.prepare("SELECT n.id,n.kind,n.title,n.summary,n.status,n.revision FROM edges e JOIN nodes n ON n.id=e.target WHERE e.source=? AND e.type='contains' ORDER BY n.id LIMIT ? OFFSET ?").all(id,limit+1,offset); return this.page(rows,limit,offset); }
-  read(id:string) {
+  /** Local human editor path; caller must authenticate before invoking. */
+  editHuman(input: NodeInput, expected: number) {
+    identifier(input.id); required(input.title,'title',512); required(input.summary,'summary',4096); required(input.body,'body');
+    if (!kinds.has(input.kind)) throw new Error('invalid kind');
+    const existing=this.get(input.id); if (!existing) throw new Error('not found');
+    if (existing.kind!==input.kind) throw new Error('cannot change node kind');
+    const status=input.status ?? existing.status;
+    if (!statuses.has(status)) throw new Error('invalid status');
+    if (input.kind==='correction') required(input.applicability, 'applicability',4096);
+    return this.transact(expected,'human-edit',rev=>{
+      this.db.prepare('UPDATE nodes SET title=?,summary=?,body=?,status=?,applicability=?,revision=? WHERE id=?').run(input.title,input.summary,input.body,status,input.applicability ?? '',rev,input.id!);
+      return {actor:'local-human-editor',before:existing,after:this.get(input.id!)};
+    });
+  }
+  graph() {
+    const nodes=this.db.prepare('SELECT id,kind,title,summary,status,applicability,revision FROM nodes ORDER BY id LIMIT 1001').all();
+    const edges=this.db.prepare('SELECT source,target,type FROM edges ORDER BY source,target,type LIMIT 5001').all();
+    return {revision:this.revision(),nodes:nodes.slice(0,1000),edges:edges.slice(0,5000),truncated:nodes.length>1000||edges.length>5000};
+  }
+  read(id:string, context?:string) {
     const node=this.get(id); if (!node) throw new Error('not found');
-    if (node.kind==='correction') throw new Error('correction guidance unavailable until applicability is verified');
-    // Mandatory graph resolution is not yet proven bounded or safe for inactive corrections.
-    // Do not expose skill bodies as ready-to-use guidance until those checks exist.
-    if (node.kind==='skill') return {node:{id:node.id,kind:node.kind,title:node.title,summary:node.summary,revision:node.revision},dependencies:[],corrections:[],complete:false,reason:'mandatory context resolution unavailable'};
-    const result={node,dependencies:[],corrections:[],complete:true};
-    if(Buffer.byteLength(JSON.stringify(result))>32768) throw new Error('mandatory context exceeds budget');
+    if(context!==undefined && (typeof context!=='string'||Buffer.byteLength(context)>4096)) throw new Error('invalid context');
+    if (node.kind==='correction' && node.status!=='active') throw new Error('correction guidance unavailable until approved');
+    if(node.kind==='correction') { let instruction=String(node.body);try{const parsed=JSON.parse(instruction);if(parsed && typeof parsed.guidance==='string')instruction=parsed.guidance;}catch{} const result={node:{...node,body:instruction,instruction},dependencies:[],corrections:[],complete:true,unresolved:[]};if(Buffer.byteLength(JSON.stringify(result))>32768)return {node:{id:node.id,kind:node.kind,title:node.title,revision:node.revision},dependencies:[],corrections:[],complete:false,unresolved:['mandatory context exceeds budget']};return result; }
+    const dependencies:any[]=[]; const corrections:any[]=[]; const unresolved:string[]=[];
+    const visited=new Set<string>(); const queue=[id]; let edgesSeen=0;
+    while(queue.length){
+      const current=queue.shift()!; if(visited.has(current)) continue; visited.add(current);
+      if(visited.size>500){unresolved.push('traversal budget exceeded');break;}
+      const links=this.db.prepare("SELECT e.type,n.* FROM edges e JOIN nodes n ON n.id=e.target WHERE e.source=? AND e.type IN ('depends_on','corrected_by','contradicts') ORDER BY e.type,n.id LIMIT 501").all(current) as any[];
+      const reverseConflicts=this.db.prepare("SELECT n.id FROM edges e JOIN nodes n ON n.id=e.source WHERE e.target=? AND e.type='contradicts' AND n.status='active' LIMIT 501").all(current);
+      if(reverseConflicts.length)unresolved.push('incoming contradictory guidance for '+current);
+      edgesSeen+=reverseConflicts.length;
+      edgesSeen+=links.length; if(edgesSeen>500){unresolved.push('relationship budget exceeded');break;}
+      for(const linked of links){
+        if(linked.type==='contradicts' && linked.status==='active'){unresolved.push('conflicting active guidance: '+linked.id);continue;}
+        if(linked.kind==='correction'){
+          if(linked.status!=='active') continue;
+          const applicability=String(linked.applicability).trim();
+          if(applicability.toLowerCase()!=='all' && applicability!=='全部'){
+            if(!context){unresolved.push('applicability requires context: '+linked.id);continue;}
+            if(!context.toLocaleLowerCase().includes(applicability.toLocaleLowerCase())){unresolved.push('applicability unresolved: '+linked.id);continue;}
+          }
+          let instruction=String(linked.body);
+          try { const parsed=JSON.parse(instruction); if(parsed && typeof parsed.guidance==='string') instruction=parsed.guidance; } catch { /* Plain text is current guidance. */ }
+          if(!corrections.some(x=>x.id===linked.id)) corrections.push({id:linked.id,title:linked.title,body:instruction,instruction,applicability:linked.applicability,revision:linked.revision});
+        } else if(linked.type==='depends_on') {if(!dependencies.some(x=>x.id===linked.id)) dependencies.push(linked);queue.push(linked.id);}
+      }
+    }
+    const result={node,dependencies,corrections,complete:unresolved.length===0,unresolved};
+    if(Buffer.byteLength(JSON.stringify(result))>32768) return {node:{id:node.id,kind:node.kind,title:node.title,revision:node.revision},dependencies:[],corrections:[],complete:false,unresolved:['mandatory context exceeds budget']};
+    if(unresolved.length && node.kind==='skill') return {...result,node:{id:node.id,kind:node.kind,title:node.title,summary:node.summary,revision:node.revision}};
     return result;
   }
 }

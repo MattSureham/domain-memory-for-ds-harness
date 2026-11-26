@@ -1,28 +1,55 @@
-# Domain Memory — experimental components
+# Domain Memory Studio
 
-This repository currently contains an incomplete prototype, not the first accepted product release. Use only synthetic data. The editor is read-only; trusted human activation of corrections is unavailable, and skill reads return incomplete and withhold skill bodies until mandatory context resolution is implemented. The plugin uses an explicitly configured database but automatic per-workspace authorization is not verified. Do not enable it in a multi-workspace host or give it confidential data.
+本地单用户知识图谱原型：SQLite 是浏览器编辑器和 DeepSeek Harness 插件共享的数据源。内置算力中心示例、`SKILL.md` 知识、纠错候选和确定性负载测算。示例数值为合成数据，不能用于施工设计或专业报价。
 
-Requires Node.js 24.9+ and the published DeepSeek Harness `0.2.2-rc.5`. In a clean checkout install project dependencies with `npm ci` (the Harness itself must be installed separately). No model calls are required for the commands below.
+## 安装与启动
+
+需要 macOS/Linux、Node.js **24.9 或更高版本**及 npm；Harness `0.2.2-rc.5` 随项目依赖安装。当前版本是发布候选版。首次安装会下载较多依赖。
 
 ```sh
 npm ci
-node --test tests/*.test.ts
-node src/seed.ts "$PWD/example.sqlite"
-node src/server.ts "$PWD/example.sqlite"
+npm run init
+npm run editor
 ```
 
-Open `http://127.0.0.1:4318` to search the seeded data; terminate the server with Ctrl-C. The server accepts GET only and is not an editable graph. Seed refuses an already initialized database. SQLite files are local state and should not be committed.
+初始化创建 `.domain-memory/graph.sqlite` 和 `.domain-memory/harness.yml`；再次运行会保留已有数据和配置。编辑器启动后终端会打印包含一次性访问令牌的地址，如 `http://127.0.0.1:4318/#...`。**使用打印出的完整地址**打开浏览器，关闭终端进程或按 Ctrl-C 停止。可通过 `DOMAIN_MEMORY_HOME` 指定独立数据目录，通过 `DOMAIN_MEMORY_PORT` 指定端口。编辑器重启会生成新地址；旧地址失效。
 
-For a disposable single-workspace Harness configuration, create a patch with absolute paths (do not use a shared host until workspace isolation is verified):
+页面上可点击关系图或键盘可访问的节点列表，编辑标题、内容、状态及适用范围；也可以创建和删除节点、添加和移除关系。删除节点会同时移除其关联关系。保存发生版本冲突时刷新后重试。技能内容是标准 `SKILL.md` 格式的 Markdown；节点类型、关系和修订均存入 SQLite。
 
-```yaml
-- insert:
-    - id: domain-memory
-      name: /absolute/path/to/domain-memory-for-ds-harness/src/plugin.mjs
-      config:
-        database: /absolute/path/to/example.sqlite
+## Harness 集成与演示
+
+在项目根目录，以独立的 Harness 数据目录和初始化生成的插件配置启动。以下实际模型调用会使用你自己配置的提供商和额度，可能产生费用；只有你决定运行时才执行。请先按 Harness 提供商说明配置凭据和模型，勿将凭据提交到仓库。
+
+```sh
+export DSH_HOME="$PWD/.domain-memory/harness-home"
+./node_modules/.bin/dsh --profile headless --patch "$PWD/.domain-memory/harness.yml" \
+  '使用领域记忆查询算力中心负载测算方法，并说明需要哪些输入。'
 ```
 
-Launch a separately installed `dsh --profile sdk-minimal --patch /absolute/path/to/patch.yml`. It registers `memory_search`, `memory_expand`, `memory_read` and `memory_feedback`; feedback is stored as pending and cannot be activated. The SQLite file is reused after restart. `memory_read` withholds skill bodies and reports incomplete until bounded mandatory context and correction resolution are implemented. Search/expand use offsets and indicate truncation. No claim is made that the host safely binds an agent to a workspace or authenticates a human.
+也可将同一 `harness.yml` 配置到支持 patch 的 Harness profile。插件注册 `memory_search`、`memory_expand`、`memory_read`、`memory_create`、`memory_edit`、`memory_link`、`memory_unlink`、`memory_delete`、`memory_trace`、`memory_feedback` 和 `memory_estimate`。写操作使用最近一次搜索/展开返回的 `revision` 进行乐观并发检查。`memory_feedback` 创建待用纠错并关联目标节点；可信本地模式下可通过 `memory_edit` 将纠错设为 `active`。纠错的历史错误记录与有效指导分开保存；Skill 读取只返回有效指导。
 
-Known omissions: trusted human identity and approval, editable UI, applicability and conflict resolution, export/import, robust history restore and audit identities, complete domain package, runtime workspace isolation, browser acceptance, cross-session correction activation, full contract/security/recovery tests, independent approval of final implementation, and real model-driven integration. See [issue](ISSUES/ISSUE-20261126T142325Z-initial-product.md) and [project spec](PROJECT_SPEC.md).
+演示纠错复用：
+
+1. 启动编辑器，选择已生效的示例“整机功率纠错示例”，查看或修改“内容”中的当前有效指导及“历史错误”中的旧错误，然后保存。适用范围 `all` 表示适用于全部相关读取；其他范围须在读取时提供匹配上下文，否则读取会标为未完成。
+2. 重新启动 Harness 的新会话，用 `memory_search` 搜索“负载”，再用 `memory_read` 读取 `estimate-load`。返回中应包含该纠错的 ID、修订和内容。重新启动编辑器或 Harness 后，SQLite 内容仍在。
+3. 通过 `memory_estimate` 输入 8 台、每台整机 7 kW、其他 IT 负载 4 kW、PUE 1.25、运行 1000 小时，结果为 IT 负载 60 kW、设施负载 75 kW、能耗 75000 kWh；设计容量系数没有提供时，容量明确为未知。
+
+这不保证模型会遵守检索内容。`memory_read` 对未解析的适用范围或冲突返回 `complete: false`；空间不足时不静默截断必需上下文。
+
+## 测试与数据交换
+
+```sh
+npm test
+npm run export -- "$PWD/.domain-memory/graph.sqlite" "$PWD/domain-export"
+npm run import -- "$PWD/restored.sqlite" "$PWD/domain-export"
+```
+
+导出目录必须不存在；导入目标必须为空。交换目录包含带版本的 `manifest.json` 和每个节点的 Markdown 内容，技能保存为 `SKILL.md`。导入检查节点 ID、关系、导航环和路径，失败时回滚。当前格式尚不支持技能附属二进制资源；请先自行备份 SQLite 文件。
+
+## 安全与已知限制
+
+- 这是本地单用户原型。编辑器仅监听回环地址，检查 Host、Origin 和随机令牌；令牌显示在本地启动终端。**同一操作系统用户下具有进程、终端或浏览器访问能力的程序可能获得令牌或直接改写 SQLite**，这些措施不是经过认证的人类身份或进程隔离。不要在共享机器、非可信工作区或包含敏感数据的环境中使用。
+- 插件目前依据配置文件中的数据库路径启用；未实现同一 Harness 宿主内基于工作区的自动授权隔离。请只在单用户、单工作区的独立 Harness 配置中启用。
+- 纠错适用性只支持 `all` 和简单文本匹配；不确定或冲突时需要人工判断。恢复历史版本、复杂批量事务和完整来源/审批身份尚未实现。
+- 本地自动化测试覆盖 HTTP 编辑 API、SQLite 持久化及两个真实 Harness 进程之间的 Skill 编辑和纠错读取；没有进行付费模型调用，不能据此宣称模型实际调用工具或成功遵守纠错。已使用 DOM 模拟测试图谱页面的创建、编辑和删除；未完成真实浏览器自动化，也未完成完整性能、安全及全部产品需求验收。
+- 首次 Prototype 的 AEP 强制流程和独立审查门禁已由项目负责人暂停；仓库内既有 BOOTSTRAP、ADR、ISSUES、EVIDENCE 和 HANDOFF 文件作为历史保留。产品需求以 `PROJECT_SPEC.md` 为参考。本项目不使用 memoryd。

@@ -12,6 +12,7 @@ try {
  db.put({id:'example-episode',kind:'episode',title:'合成示例：整机负载',summary:'避免仅统计 GPU 功率',body:'8 台服务器，每台整机 7 kW，其他设备 4 kW；IT 负载 60 kW。'},6);
  db.put({id:'example-evidence',kind:'evidence',title:'示例来源',summary:'项目规格中的合成数据',body:'PROJECT_SPEC.md 的 Controlled domain scenario；非真实设备参数。'},7);
  for(const [from,to] of [['computing-center','power'],['power','estimate-load'],['power','pue'],['computing-center','design'],['design','capacity-skill'],['design','example-episode'],['design','example-evidence']]) db.link({from,to,type:'contains'},db.revision());
- db.submitCorrection('estimate-load',{title:'整机功率纠错候选',summary:'不要只计算 GPU',body:'使用整机功率并单独加上其他 IT 设备。',applicability:'涉及服务器负载估算',evidence:'example-evidence'},db.revision());
+ const correction=db.submitCorrection('estimate-load',{title:'整机功率纠错示例',summary:'不要只计算 GPU',error:'历史错误：仅以 GPU 的功率作为整个服务器的功率。',body:'使用整机功率并单独加上其他 IT 设备。',applicability:'all',evidence:'example-evidence'},db.revision()).value.id;
+ db.put({...db.get(correction),status:'active'},db.revision());
  console.log(JSON.stringify({revision:db.revision(),status:'seeded'}));
 } finally {db.close();}
