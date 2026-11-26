@@ -18,7 +18,8 @@ export class MemoryCore {
       INSERT OR IGNORE INTO meta VALUES ('revision',0);
       CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, applicability TEXT NOT NULL, revision INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS edges (source TEXT NOT NULL REFERENCES nodes(id), target TEXT NOT NULL REFERENCES nodes(id), type TEXT NOT NULL, PRIMARY KEY(source,target,type));
-      CREATE TABLE IF NOT EXISTS history (revision INTEGER PRIMARY KEY, time TEXT NOT NULL, action TEXT NOT NULL, data TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS history (revision INTEGER PRIMARY KEY, time TEXT NOT NULL, action TEXT NOT NULL, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS retrieval_trace (id INTEGER PRIMARY KEY, time TEXT NOT NULL, operation TEXT NOT NULL, scope TEXT, node_ids TEXT NOT NULL, result TEXT NOT NULL);`);
   }
   close() { this.db.close(); }
   revision(): number { return Number((this.db.prepare("SELECT value FROM meta WHERE key='revision'").get() as {value:number}).value); }
