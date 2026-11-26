@@ -1,13 +1,13 @@
 # ISSUE-20261126T095743Z-aep-adoption — AEP adoption and independent review
 
 ## Metadata
-- Status: REVIEW
+- Status: BLOCKED
 - Severity: MEDIUM
 - Owner: agent:codex-adoption
 - Authority: HUMAN (owner authorized this adoption and collision mapping, not product or architectural approval)
 - Review: INDEPENDENT (durable repository state and protocol discovery)
 - Created UTC: 2026-11-26T09:57:43Z
-- Updated UTC: 2026-11-26T09:57:43Z
+- Updated UTC: 2026-11-26T10:30:34Z
 - Requirements: [PROJECT_SPEC.md](../PROJECT_SPEC.md), DRAFT
 - ADRs: NONE; Milestone: NONE
 - Evidence: [adoption evidence](../EVIDENCE/EVIDENCE-20261126T095743Z-adoption.md)
@@ -34,10 +34,36 @@ See [evidence](../EVIDENCE/EVIDENCE-20261126T095743Z-adoption.md). Product tests
 Not a substitute for independent review. Author checked the manifest, pinned source comparisons, links and draft digest as recorded in evidence. Outcome: NOT_APPLICABLE for the independent gate.
 
 ## Independent review rounds
-Required: YES. No independent review has been performed. A distinct fresh participant must inspect the actual specification, source, changed records, bridge and evidence and record an exact disposition in a new review round. Do not close this issue until required gates pass.
+Historical initialization statement (superseded by the appended round): Required: YES. No independent review has been performed. A distinct fresh participant must inspect the actual specification, source, changed records, bridge and evidence and record an exact disposition in a new review round. Do not close this issue until required gates pass.
 
-## Blocker and residual uncertainty
+
+### 2026-11-26T10:30:34Z — agent:codex-independent-review-20261126
+- Reviewed repository state / target: `8277657a4e77cfb8119942c5ae058febfb0f23b2`, main; initial tracked tree identical, unrelated untracked `.DS_Store` preserved.
+- Independence: fresh reviewer instance; did not implement initialization. Identity attribution is not authentication.
+- Scope and authority: current owner authorizes review, verification and records only; inspected BOOTSTRAP, complete DRAFT spec, ADR directory, absent executable contracts/tests, actual package, source archive, bridge and all adoption records. No product/architecture acceptance.
+- Commands/procedures: Git tree/history/status/diff/remote checks, complete file reads, new fixed GitHub API archive fetch, byte comparisons and bridge-body comparison, SHA-256, non-example relative link scan, external memory skill read. Exact commands/results and limitations in [independent evidence](../EVIDENCE/EVIDENCE-20261126T103000Z-adoption-review.md).
+- Specification compliance: draft remains byte-identical to target and recorded baseline; no accepted ADR/milestone, code, product dependency or unauthorized implementation. Historical pre-Git preservation and collision authorization cannot be independently authenticated; evidence does not contradict them.
+- Correctness/regression: seven unchanged core files match pinned upstream; all ten roles mapped; 45 real relative links resolve; canonical bridge body matches. Manual project-state recovery succeeds. Automatic discovery remains unverified.
+- Architecture/complexity: no product architecture exists to assess; external memory procedural dependency is underspecified (F1). The draft's exclusion of a product memoryd runtime dependency is not itself violated by this host instruction.
+- Material findings / resolution conditions: F1 MEDIUM — AGENTS.md:14 external memory protocol has no repository-owned version/fallback/active-policy authority mapping; requires owner-approved boundary clarification and re-review. F2 MEDIUM — README:164/205 complete adoption requires recorded ordinary-task fresh host discovery; provide exact profile/input/trace and re-review. See evidence for full rationale and alternatives.
+- Open material findings: 2.
+- Limitations / residual risks: no pre-initialization independent original; no authenticated historical approval transcript; current request supplied protocol context and cannot prove auto activation; local memory tools do not establish portable availability. Fresh-host test and all product tests NOT RUN with reasons in evidence. No reviewed artifact repaired.
+- Evidence: [independent evidence](../EVIDENCE/EVIDENCE-20261126T103000Z-adoption-review.md).
+- Disposition: CHANGES_REQUIRED
+- Prior-round resolution: FIRST ROUND; prior implementor narrative preserved as history, not adopted as this review's conclusion.
+
+## Blocker and residual uncertainty (initialization snapshot; superseded below)
 No product implementation is authorized. Fresh-session bridge conformance is unverified. Independent review remains pending; the issue stays in REVIEW, not CLOSED. Owner decisions on product requirements and architecture remain pending separately.
 
 ## Activity history
 - 2026-11-26T09:57:43Z — agent:codex-adoption — NONE → REVIEW: owner-approved mapping and initialization; verification in linked evidence; independent review pending.
+
+## Current blocker after independent review
+- Blocked from: REVIEW; review returned CHANGES_REQUIRED; required resolution is outside this review-only authorization.
+- Blocker: F1 and F2 remain open; this review cannot amend host instructions or certify an unrun host profile.
+- Unblock owner: human:technical-owner for bounded remediation authority and any authority-boundary decision; then a separately authorized implementor/verifier.
+- Unblock condition: owner records authorized bounded resolution scope; after correction/verification, append a new independent round resolving both findings before closure. No product work is implied.
+- Pipeline state: NOT APPLICABLE.
+
+## Review activity
+- 2026-11-26T10:30:34Z — agent:codex-independent-review-20261126 — REVIEW → BLOCKED: independent CHANGES_REQUIRED, 2 material findings; review records only; no fix authority. Historical “review pending” paragraphs above describe the earlier state.

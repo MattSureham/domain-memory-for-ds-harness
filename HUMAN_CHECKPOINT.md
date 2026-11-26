@@ -33,3 +33,11 @@ Independent adoption review can be performed by a distinct participant without e
 
 ## Next checkpoint trigger
 Owner decision on the specification or a material review finding; no deadline asserted.
+
+## Independent review update — 2026-11-26T10:30:34Z
+Prepared by agent:codex-independent-review-20261126; supersedes earlier pending-review confidence statements as current coordination state, preserving their history.
+- Formal disposition: CHANGES_REQUIRED; two open material findings in [review](ISSUES/ISSUE-20261126T095743Z-aep-adoption.md), supported by [independent evidence](EVIDENCE/EVIDENCE-20261126T103000Z-adoption-review.md).
+- Verified independently: complete core mapping, pinned-source consistency, canonical bridge body, target/worktree spec digest and manual recovery. Pre-Git preservation/approval cannot be independently authenticated; no contradictory evidence found.
+- Human attention: record a bounded resolution mandate for F1 (external memory adapter scope, provenance, fallback and active-policy authority) and F2 (fresh ordinary-request host conformance evidence). This is a request for remediation scope; no proposed specification change or architectural decision is adopted by this review. Authority-altering choices require the normal proposal/approval process before adoption.
+- Until then adoption issue is BLOCKED from REVIEW. No automatic-activation support claimed; manual PROMPTS fallback remains available. Product draft remains unaccepted, no ADR/milestone accepted and no product work authorized.
+- No human attention required for the already completed static review checks. No background tasks remain. Next checkpoint: owner scope decision or new verification/review evidence.
