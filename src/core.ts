@@ -47,6 +47,17 @@ export class MemoryCore {
       return {id,revision:rev,before:existing ?? null,after:{id,kind:input.kind,title:input.title,summary:input.summary,body:input.body,status,applicability:input.applicability ?? "",revision:rev}};
     });
   }
+  promoteCopy(node:any, sourcePool:string, evidence:string, expected:number) {
+    identifier(sourcePool); identifier(node.id); required(evidence,'evidence',4096);
+    return this.transact(expected,'promotion',rev=>{
+      const id=randomUUID(), evidenceId=randomUUID();
+      this.db.prepare('INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?)').run(id,node.kind,node.title,node.summary,node.body,node.kind==='correction'?'pending':node.status,node.applicability,rev);
+      const provenance=JSON.stringify({source_pool_id:sourcePool,source_node_id:node.id,source_revision:node.revision,evidence});
+      this.db.prepare('INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?)').run(evidenceId,'evidence','Promotion source','Source and evidence for promoted knowledge',provenance,'active','',rev);
+      this.db.prepare('INSERT INTO edges VALUES (?,?,?)').run(id,evidenceId,'supported_by');
+      return {id,evidenceId,source_pool_id:sourcePool,source_node_id:node.id,source_revision:node.revision,evidence};
+    });
+  }
   submitCorrection(target: string, input: { title:string; summary:string; body:string; applicability:string; evidence:string; error?:string }, expected:number) {
     identifier(target); required(input.title,'title',512); required(input.summary,'summary',4096); required(input.body,'body'); required(input.applicability,'applicability',4096); required(input.evidence,'evidence',4096);
     return this.transact(expected,'feedback', rev => {

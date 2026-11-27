@@ -59,3 +59,18 @@ npm run import -- "$PWD/restored.sqlite" "$PWD/domain-export"
 - 纠错适用性只支持 `all` 和简单文本匹配；不确定或冲突时需要人工判断。恢复历史版本、复杂批量事务和完整来源/审批身份尚未实现。
 - 本地自动化测试覆盖 HTTP 编辑 API、SQLite 持久化及两个真实 Harness 进程之间的 Skill 编辑和纠错读取；没有进行付费模型调用，不能据此宣称模型实际调用工具或成功遵守纠错。已使用 DOM 模拟测试页面的创建、编辑和删除；本次环境未能连接真实浏览器，未完成真实浏览器交互验证，也未完成完整性能、安全及全部产品需求验收。
 - 首次 Prototype 的 AEP 强制流程和独立审查门禁已由项目负责人暂停；仓库内既有 BOOTSTRAP、ADR、ISSUES、EVIDENCE 和 HANDOFF 文件作为历史保留。产品需求以 `PROJECT_SPEC.md` 为参考。本项目不使用 memoryd。
+
+### 多记忆池（隔离启用）
+
+多池模式需要单独准备 Registry；现有单库配置和正在运行的服务不会自动改变。先停止任何会写入迁移源的进程以取得业务上稳定的快照，然后**对副本或经授权的源**执行：
+
+```sh
+node scripts/migrate-pools.ts /absolute/path/graph.sqlite /absolute/path/new-workspace/registry.sqlite
+DOMAIN_MEMORY_REGISTRY=/absolute/path/new-workspace/registry.sqlite node src/server.ts /absolute/path/graph.sqlite
+```
+
+迁移使用 SQLite 在线备份生成 `legacy-backup.sqlite`，再从备份复制到 `pools/computing-center.sqlite` 并注册；源不会被覆盖。已完成的迁移可重复执行。中途失败时会保留已创建文件并拒绝覆盖，检查后在新的空目录重试。回滚可停止新服务并继续使用原始单库配置，备份亦可用于恢复。不要将这些命令指向演示运行时，除非另行授权。
+
+多池 Harness 配置将原有 `database` 替换为绝对路径 `registry`；使用独立 patch 和 DSH_HOME，勿修改现有 Desktop 配置。`memory_pools` 返回浅层领域描述；模型根据任务选择池，通过 `memory_bind(session_id, pool_ids)` 显式绑定，`memory_scope` 查询范围。每次检索或修改必须提供 `session_id` 和一个已绑定的 `pool_id`；多池查询逐池执行，结果带 `pool_id`。无匹配领域时应保持空范围。池类型、领域和关联共享池是元数据，关联关系不会自动扩大读取范围。`memory_promote` 仅显式复制独立池节点到同领域共享池或全局池，创建关联证据节点，纠错候选保持 pending。Studio 的选择只影响浏览器请求，不改变绑定。
+
+Session ID 由调用方提供并应对每个真实 Agent/Session 保持唯一；它不是经过认证的身份。绑定记录及其时间仅反映实际调用过绑定工具的记录，并不代表进程仍在运行。多池是可信本地单用户的逻辑隔离，不提供对恶意 Agent 的安全隔离。多池模式不自动调用模型，路由依靠模型读取元数据后显式选择。

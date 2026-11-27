@@ -8,3 +8,10 @@ Recorded 2026-11-26 UTC using Node.js 24.22.3 and published `@deepseek-ai/dsh` 0
 - The graphical interface was exercised using jsdom DOM simulation against a real local HTTP server, not an actual browser. A native browser automation attempt timed out. Real browser-specific behavior, production security and full performance acceptance remain unverified.
 - `npm run init` successfully seeded the local project database and generated the Harness patch; it preserves an existing database. User data and local configuration under `.domain-memory/` are ignored by Git.
 - No adversarial agent isolation or trustworthy human identity is claimed. In this trusted local mode the same OS user and Agent can change the database; see README for scope and security limitations. No production-ready safety or compliance claim is made.
+
+## Multi-Pool Prototype — 2026-11-27
+
+- `npm test`: 28 tests passed, including the original 25 regression tests, a real DeepSeek Harness multi-pool tool exercise, a Studio HTTP isolation test, and a SQLite registry/migration test. No paid model calls were made.
+- Temporary SQLite fixtures verified migration of nodes, edges, correction candidates, history, revisions and retrieval traces, repeated completed migration, pool persistence across registry reopen, distinct sessions, a three-pool binding, duplicate node IDs, write isolation, and promotion provenance. The Studio test changes the requested pool and confirms the persisted agent binding is unchanged.
+- The existing business demonstration database and Desktop configuration were not modified. Migration was exercised on test data, not on the live business database. Human acceptance should verify a separately authorized copy of the actual database and the desired deployment configuration.
+- The multi-pool Harness was exercised in a real local host without model calls. Persistence was tested by reopening the registry; a multi-pool Harness restart and visual browser walkthrough were not independently verified. Session identifiers are caller supplied, not an authenticated boundary. Migration interruption leaves files for inspection and requires retry in a clean directory.

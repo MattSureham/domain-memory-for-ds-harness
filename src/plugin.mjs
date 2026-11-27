@@ -1,10 +1,12 @@
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { MemoryCore } from './core.ts';
+import { applyMulti } from './multi-plugin.mjs';
 import { estimate } from '../domain/computing-center/estimate.ts';
 export const name='domain-memory';
 export const inject=['tools','systemPrompt'];
 // An explicitly configured workspace database is required. Do not enable in unrelated hosts.
 export function apply(ctx, config) {
+  if (config?.registry) return applyMulti(ctx, config);
   if (!config || typeof config.database !== 'string' || !config.database.startsWith('/')) throw new Error('domain-memory requires an explicitly configured absolute database path');
   const core=new MemoryCore(config.database);
   const tool=(name,description,parameters,execute)=>ctx.tools.register(defineTool({name,description,parameters,output:{schema:{type:'string'},render:(_args,value)=>[{type:'text',text:value}]},async execute(args){ const result=await execute(args); if (['memory_search','memory_expand','memory_read'].includes(name)) { try { const nodes=name==='memory_read'?[result.node,...(result.dependencies ?? []),...(result.corrections ?? [])]:(result.items ?? []); const ids=nodes.filter(Boolean).map(n=>({id:n.id,revision:n.revision})); core.db.prepare('INSERT INTO retrieval_trace (time,operation,scope,node_ids,result) VALUES (?,?,?,?,?)').run(new Date().toISOString(),name,args.scope ?? args.id ?? null,JSON.stringify(ids),JSON.stringify({complete:result.complete ?? null,truncated:result.truncated ?? false,bytes:Buffer.byteLength(JSON.stringify(result))})); core.db.exec('DELETE FROM retrieval_trace WHERE id NOT IN (SELECT id FROM retrieval_trace ORDER BY id DESC LIMIT 500)'); } catch { /* Observability must not break retrieval. */ } } return JSON.stringify(result); }}));

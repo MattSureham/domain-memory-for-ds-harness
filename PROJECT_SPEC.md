@@ -308,3 +308,9 @@ Public documentation was inspected on 2026-11-26. It supports investigating a pl
 | 2026-11-26T13:33:25Z | Exclude memoryd as development, validation and project-state recovery dependency as well as runtime | Owner-directed repository independence | human:technical-owner | Host instructions remain external and are not modified |
 | 2026-11-26T11:35:50Z | Accept existing explicit product requirements, scope, constraints and acceptance criteria; leave unresolved architecture, major dependencies and exact public contracts undecided | Owner instruction to resume project | human:technical-owner | Adoption remediation issue; acceptance metadata above |
 | 2026-11-26T09:16:52Z | Initial DRAFT proposal | Capture product intent, constraints, acceptance and unresolved decisions before implementation | NOT ACCEPTED | Commissioning discussion; upstream reusable AEP template and Harness documentation |
+
+## Multi-Pool Prototype
+
+多池模式以独立 SQLite 文件和持久化 registry 管理 global、domain、independent 池；领域与共享类型分别记录。旧单库模式保留。迁移通过 SQLite 一致性备份复制旧库，绝不覆盖源；已完成迁移可重试，中断后保留文件以供检查。Registry 保存名称、描述、领域、范围、类型、路径、时间、启用状态及关联共享池。池内的修订、历史、图谱和检索记录独立。
+
+Harness 多池模式使用调用方提供的 session_id 显式绑定范围，所有节点操作指定 pool_id，跨池查询逐池进行；不存在默认领域或隐式跨池读取。网页选择和 Session 绑定互不影响。显式晋升将独立池节点复制到同领域或全局共享池，并在目标池以证据节点和关系记录源池、源节点、修订及证据；纠错晋升后为 pending。此原型是可信本地单用户逻辑隔离，session_id 不是认证凭据；领域路由由模型根据浅层元数据决定，不进行自动融合或自动晋升。
