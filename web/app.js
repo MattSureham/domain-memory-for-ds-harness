@@ -1,5 +1,8 @@
 'use strict';
-const token=location.hash.slice(1); history.replaceState(null,'',location.pathname); const $=id=>document.getElementById(id);
+// Keep the per-tab token across refreshes while removing it from the address bar.
+let token=location.hash.slice(1);
+try{if(token)sessionStorage.setItem('domain-memory-access-token',token);else token=sessionStorage.getItem('domain-memory-access-token')||''}catch{}
+history.replaceState(null,'',location.pathname); const $=id=>document.getElementById(id);
 let poolId='', pools=[], state=null, selected=null, editRevision=null, cy=null, collapsed=new Set(), enabled=new Set(['topic','skill','fact','episode','correction','evidence']), query='', dirty=false;
 const colors={topic:'#a994ff',skill:'#67c7b0',fact:'#65aee9',episode:'#e2ac70',correction:'#eb859b',evidence:'#d3c677'}, icons={topic:'◆',skill:'✦',fact:'●',episode:'◷',correction:'!',evidence:'▣'};
 // UI strings only. Pool metadata, node content and audit payloads remain untouched.
