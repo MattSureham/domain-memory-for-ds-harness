@@ -120,12 +120,11 @@ export class MemoryCore {
     identifier(input.id); required(input.title,'title',512); required(input.summary,'summary',4096); required(input.body,'body');
     if (!kinds.has(input.kind)) throw new Error('invalid kind');
     const existing=this.get(input.id); if (!existing) throw new Error('not found');
-    if (existing.kind!==input.kind) throw new Error('cannot change node kind');
     const status=input.status ?? existing.status;
     if (!statuses.has(status)) throw new Error('invalid status');
     if (input.kind==='correction') required(input.applicability, 'applicability',4096);
     return this.transact(expected,'human-edit',rev=>{
-      this.db.prepare('UPDATE nodes SET title=?,summary=?,body=?,status=?,applicability=?,revision=? WHERE id=?').run(input.title,input.summary,input.body,status,input.applicability ?? '',rev,input.id!);
+      this.db.prepare('UPDATE nodes SET kind=?,title=?,summary=?,body=?,status=?,applicability=?,revision=? WHERE id=?').run(input.kind,input.title,input.summary,input.body,status,input.applicability ?? '',rev,input.id!);
       return {actor:'local-human-editor',before:existing,after:this.get(input.id!)};
     });
   }
@@ -133,6 +132,25 @@ export class MemoryCore {
     const nodes=this.db.prepare('SELECT id,kind,title,summary,status,applicability,revision FROM nodes ORDER BY id LIMIT 1001').all();
     const edges=this.db.prepare('SELECT source,target,type FROM edges ORDER BY source,target,type LIMIT 5001').all();
     return {revision:this.revision(),nodes:nodes.slice(0,1000),edges:edges.slice(0,5000),truncated:nodes.length>1000||edges.length>5000};
+  }
+  snapshot(inTransaction=false) {
+    if(!inTransaction)this.db.exec('BEGIN');
+    try {const result={revision:this.revision(),nodes:this.db.prepare('SELECT * FROM nodes ORDER BY id').all(),edges:this.db.prepare('SELECT source,target,type FROM edges ORDER BY source,target,type').all()};if(!inTransaction)this.db.exec('COMMIT');return result;} catch(e){if(!inTransaction)this.db.exec('ROLLBACK');throw e;}
+  }
+  /** Validates a complete proposed pool before atomically applying its delta. */
+  batchPreview(doc:any, inTransaction=false) {
+    if(!doc||!Array.isArray(doc.nodes)||!Array.isArray(doc.edges)||doc.nodes.length>10000||doc.edges.length>50000)throw Error('invalid batch');
+    if(doc.revision!==this.revision())throw Error('stale revision');
+    const before=this.snapshot(inTransaction);if(doc.revision!==before.revision)throw Error('stale revision');const old=new Map((before.nodes as any[]).map(n=>[n.id,n])), ids=new Set<string>();
+    for(const n of doc.nodes){if(!n||typeof n!=='object')throw Error('invalid node');identifier(n.id);if(ids.has(n.id))throw Error('duplicate node');ids.add(n.id);required(n.title,'title',512);required(n.summary,'summary',4096);required(n.body,'body');if(!kinds.has(n.kind)||!statuses.has(n.status))throw Error('invalid node type or status');if(typeof n.applicability!=='string'||Buffer.byteLength(n.applicability)>4096)throw Error('invalid applicability');if(n.kind==='correction')required(n.applicability,'applicability',4096);const prior=old.get(n.id);if(!Number.isSafeInteger(n.revision)||(prior?n.revision!==prior.revision:n.revision!==0))throw Error('stale node revision');}
+    const edgeKeys=new Set<string>(),children=new Map<string,string[]>();for(const id of ids)children.set(id,[]);
+    for(const e of doc.edges){if(!e||typeof e!=='object')throw Error('invalid relation');identifier(e.source);identifier(e.target);if(!ids.has(e.source)||!ids.has(e.target))throw Error('missing relation target');if(!relations.has(e.type))throw Error('invalid relation');const k=JSON.stringify([e.source,e.target,e.type]);if(edgeKeys.has(k))throw Error('duplicate relation');edgeKeys.add(k);if(e.type==='contains')children.get(e.source)!.push(e.target);}
+    const degree=new Map([...ids].map(id=>[id,0]));for(const list of children.values())for(const target of list)degree.set(target,degree.get(target)!+1);const queue=[...ids].filter(id=>degree.get(id)===0);let visited=0;while(queue.length){const id=queue.pop()!;visited++;for(const next of children.get(id)!){degree.set(next,degree.get(next)!-1);if(degree.get(next)===0)queue.push(next)}}if(visited!==ids.size)throw Error('navigation cycle');
+    const fields=['kind','title','summary','body','status','applicability'];const added=doc.nodes.filter((n:any)=>!old.has(n.id)).map((n:any)=>n.id);const updated=doc.nodes.filter((n:any)=>old.has(n.id)&&fields.some(k=>n[k]!==old.get(n.id)[k])).map((n:any)=>n.id);const deleted=(before.nodes as any[]).filter(n=>!ids.has(n.id)).map(n=>n.id);const oldEdges=new Set((before.edges as any[]).map(e=>JSON.stringify([e.source,e.target,e.type])));const linksAdded=[...edgeKeys].filter(k=>!oldEdges.has(k)).map(k=>JSON.parse(k));const linksRemoved=[...oldEdges].filter(k=>!edgeKeys.has(k)).map(k=>JSON.parse(k));const changes=updated.map((id:string)=>{const n=doc.nodes.find((x:any)=>x.id===id),prior=old.get(id);return {id,fields:Object.fromEntries(fields.filter(k=>n[k]!==prior[k]).map(k=>[k,{before:prior[k],after:n[k]}]))}});return {added,updated,deleted,linksAdded,linksRemoved,changes};
+  }
+  applyBatch(doc:any, allowDelete:boolean) {
+    const preview=this.batchPreview(doc);if((preview.deleted.length||preview.linksRemoved.length)&&allowDelete!==true)throw Error('deletion confirmation required');if(!preview.added.length&&!preview.updated.length&&!preview.deleted.length&&!preview.linksAdded.length&&!preview.linksRemoved.length)return {revision:this.revision(),value:{...preview,unchanged:true}};
+    return this.transact(doc.revision,'batch-edit',rev=>{const checked=this.batchPreview(doc,true);const before=this.snapshot(true);const changed=new Set([...checked.added,...checked.updated]);for(const e of checked.linksRemoved)this.db.prepare('DELETE FROM edges WHERE source=? AND target=? AND type=?').run(...e);for(const id of checked.deleted)this.db.prepare('DELETE FROM nodes WHERE id=?').run(id);for(const n of doc.nodes)if(changed.has(n.id))this.db.prepare('INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind,title=excluded.title,summary=excluded.summary,body=excluded.body,status=excluded.status,applicability=excluded.applicability,revision=excluded.revision').run(n.id,n.kind,n.title,n.summary,n.body,n.status,n.applicability,rev);for(const e of checked.linksAdded)this.db.prepare('INSERT INTO edges VALUES (?,?,?)').run(...e);return {actor:'local-human-editor',diff:checked,before,after:{...this.snapshot(true),revision:rev}};});
   }
   read(id:string, context?:string) {
     const node=this.get(id); if (!node) throw new Error('not found');
