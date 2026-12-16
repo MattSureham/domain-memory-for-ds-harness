@@ -4,20 +4,25 @@ Read [BOOTSTRAP.md](BOOTSTRAP.md) completely before using this snapshot.
 
 ## Current State
 
-- Snapshot: 2026-11-26T14:23:25Z onward; base `8976d26950b1b156fa56670f4ca157c67fb2bb87`, main, substantial uncommitted files from prior and current participants; inspect `git status --short --branch`, do not discard work. Evidence cutoff [initial product evidence](EVIDENCE/EVIDENCE-20261126T142325Z-initial-product.md). Stale on revision, branch, dirty-path, evidence, external-reference or background-task changes. External release probe [here](EVIDENCE/EVIDENCE-20261126T134930Z-published-harness-probe.md).
-- Owner approved SPEC and architecture, including published Harness `0.2.2-rc.5`, TypeScript, SQLite and fail-closed approval. Independent reviewers APPROVED architecture direction and arithmetic module only; no full product approval. No paid model calls authorized.
-- Current partial code: SQLite nodes/edges, pagination, pending corrections and persistence, limited domain seed, plugin, read-only HTML preview. True Harness programmatic search ran against `sdk-minimal`; actual model interaction, per-workspace isolation and security remain UNKNOWN. Skills are withheld/incomplete following a reproduced inactive-correction leak; full bounded context resolution is not implemented.
-- High-severity remaining work: trusted human approval and editable interface, correction activation and reuse, import/export, revision restore, cross-workspace isolation, complete graph and domain package, clean setup and all acceptance gates. No product release claimed. [PRODUCT.md](PRODUCT.md) is a limited prototype guide.
-- Runtime used for checks is `/tmp/domain-memory-probe-20261126/node/bin/node` (Node 24.22.3); Harness test runtime at `/tmp/domain-memory-probe-20261126/runtime` is temporary. Project npm dependencies installed locally and lockfile created. No known non-terminal background task; recheck if new evidence appears.
+- Snapshot 2026-12-11T07:03:54Z. Baseline `c6727a7a9067be88a3ac5710ecd5c826a4d7d0ab`, `main` aligned with `origin/main` at start, then documentation-only worktree edits for Ontology discovery. Evidence cutoff [current baseline](EVIDENCE/EVIDENCE-20261211T065757Z-ontology-baseline.md). Recheck on branch/revision, dirty paths, evidence, external source or background-task changes. External references checked 2026-12-11 and listed in Evidence.
+- Current Prototype has multi-pool storage and Session Binding, editable graph and node pages, active correction retrieval, explicit Knowledge Promotion, and Markdown/JSON exchange. Earlier read-only editor and blanket Skill withholding descriptions are stale as present-state claims. Unresolved human approval, stronger isolation and full acceptance remain open. Current repeatable verification includes programmatic Harness dispatch, not model behavior or security certification.
+- Discovery only was authorized for Ontology and follows AEP. The prior Prototype waiver remains scoped to its prior work. [Proposed ADR](ADR/ADR-20261211T065757Z-ontology-layer.md) received independent design `APPROVED` on Round 2, with owner acceptance pending. No implementation, migration or paid model call performed. No background tasks remain. Baseline serial tests 36/36; default parallel two runs 35/36 (same node page timeout); isolated node page run passed.
 
 ## Active Issues
-- [Initial product](ISSUES/ISSUE-20261126T142325Z-initial-product.md) — IMPLEMENTING, HIGH, authority HUMAN, review INDEPENDENT; substantial product functionality and final review outstanding.
-- [Technical discovery](ISSUES/ISSUE-20261126T120500Z-technical-discovery.md) — INVESTIGATING; workspace binding, trusted approval and external contracts remain unresolved.
+
+- [Ontology assessment](ISSUES/ISSUE-20261211T065757Z-ontology-discovery.md) — BLOCKED from REVIEW, authority HUMAN. Pending owner decision and next-phase scope.
+- [Initial product](ISSUES/ISSUE-20261126T142325Z-initial-product.md) — historical IMPLEMENTING record with release acceptance and review gaps, last recorded lifecycle unchanged.
+- [Technical discovery](ISSUES/ISSUE-20261126T120500Z-technical-discovery.md) — historical INVESTIGATING record for workspace binding, trusted approval and unresolved contracts, last recorded lifecycle unchanged.
 
 ## Next Action
-Implement and independently verify bounded mandatory skill-context resolution that excludes inactive corrections and surfaces conflicts, then continue the remaining authorized product work.
+
+Await `human:technical-owner` disposition of the Ontology proposal and exact scope authorization for any later phase.
 
 ## Recent Activity
+
+### 2026-12-11T07:03:54Z · agent:codex-ontology-discovery
+- Completed read-only architecture discovery against the synced baseline, updated only AEP records, and reconciled the outdated operational snapshot against current sources. Independent reviewer `agent:codex-ontology-independent-review` confirmed the revised proposal after findings about competing claims and pool identity were addressed. [ADR](ADR/ADR-20261211T065757Z-ontology-layer.md) · [Evidence](EVIDENCE/EVIDENCE-20261211T065757Z-ontology-baseline.md).
+
 ### 2026-11-26T14:23Z onward — agent:codex-product-implementation
 - Preserved prior uncommitted ADR/probes and calculator; independent reviewers approved architecture direction and arithmetic scope. Built partial core, native plugin, seed and read-only HTTP preview; 15 offline tests pass and a real Harness registry dispatched a search. [Evidence](EVIDENCE/EVIDENCE-20261126T142325Z-initial-product.md).
 - Reviewer found inactive correction leak and unbounded traversal; withheld skill bodies and added explicit graph guard. Containment received a limited independent APPROVED; full product review remains required.
@@ -63,4 +68,4 @@ Implement and independently verify bounded mandatory skill-context resolution th
 - Recommended next action: independent adoption review as above.
 
 ## Archived Summary
-No prior activity compacted. Initial operational snapshot remains recoverable at target commit; prior implementor activity retained above.
+Prior operational snapshot before the Ontology assessment is recoverable at `c6727a7:HANDOFF.md`. Original activity entries are preserved above.
