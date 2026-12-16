@@ -75,3 +75,7 @@ Owner reconfirmed accepted architecture, RC release, implementation authority an
 - **Owner decision queue** Decide the smallest governed pilot, the protection required against Agent modification, which historical/ordinary content may stay untyped, how weakening constraints and cross-version promotion are approved, and which domain unit/precision/acceptance thresholds to measure. Recommendations and rationale are in §10 of the assessment.
 - **Confidence** Existing Core observations are reproducible. Serial baseline passed 36/36 and two default runs each had a node page timeout. Runtime Ontology, host permissions, real migration and scale remain unverified. [Baseline evidence](EVIDENCE/EVIDENCE-20261211T065757Z-ontology-baseline.md).
 - **Next checkpoint trigger** Owner responds to the architecture and proposed product terms, with explicit scope for any later phase.
+
+## Ontology 领域校验第一轮 · 2026-12-16
+
+用户已明确授权本轮在可信本地单用户模式下实现、验证并推送独立 feature 分支。范围以 [PROJECT_SPEC](PROJECT_SPEC.md#ontology-领域校验第一轮--2026-12-16) 的本轮条款为准。接受的是产品支持入口的校验与原子性保证。原架构评估仍为 `PROPOSED`，关于强权限、签名发布和推理演化的其他决策继续保留。未授权合并 main、改写业务数据库、修改 Desktop 配置或调用付费模型。

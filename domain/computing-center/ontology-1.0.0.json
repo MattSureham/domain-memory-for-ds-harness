@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "computing-center",
+  "version": "1.0.0",
+  "types": {
+    "Equipment": { "properties": ["ratedPower"] },
+    "Server": { "extends": "Equipment" },
+    "Rack": {}
+  },
+  "properties": {
+    "ratedPower": {
+      "quantity": "active-power",
+      "units": { "W": 1, "kW": 1000 },
+      "canonicalUnit": "W",
+      "exclusiveMinimum": 0,
+      "required": false
+    }
+  },
+  "relations": {
+    "installedIn": { "domain": "Server", "range": "Rack" }
+  }
+}

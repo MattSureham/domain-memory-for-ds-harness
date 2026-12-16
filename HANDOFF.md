@@ -4,19 +4,19 @@ Read [BOOTSTRAP.md](BOOTSTRAP.md) completely before using this snapshot.
 
 ## Current State
 
-- Snapshot 2026-12-11T07:03:54Z. Baseline `c6727a7a9067be88a3ac5710ecd5c826a4d7d0ab`, `main` aligned with `origin/main` at start, then documentation-only worktree edits for Ontology discovery. Evidence cutoff [current baseline](EVIDENCE/EVIDENCE-20261211T065757Z-ontology-baseline.md). Recheck on branch/revision, dirty paths, evidence, external source or background-task changes. External references checked 2026-12-11 and listed in Evidence.
-- Current Prototype has multi-pool storage and Session Binding, editable graph and node pages, active correction retrieval, explicit Knowledge Promotion, and Markdown/JSON exchange. Earlier read-only editor and blanket Skill withholding descriptions are stale as present-state claims. Unresolved human approval, stronger isolation and full acceptance remain open. Current repeatable verification includes programmatic Harness dispatch, not model behavior or security certification.
-- Discovery only was authorized for Ontology and follows AEP. The prior Prototype waiver remains scoped to its prior work. [Proposed ADR](ADR/ADR-20261211T065757Z-ontology-layer.md) received independent design `APPROVED` on Round 2, with owner acceptance pending. No implementation, migration or paid model call performed. No background tasks remain. Baseline serial tests 36/36; default parallel two runs 35/36 (same node page timeout); isolated node page run passed.
+- 2026-12-16 · `feature/ontology-validation` 基于 `987e1643555ac4e96cee8c55ba387622ca022785`，产品基线仍为 `c6727a7`。用户授权仅覆盖本轮领域校验，见 [授权范围](HUMAN_CHECKPOINT.md#ontology-领域校验第一轮--2026-12-16)。
+- 已实现固定算力中心定义、逐池显式启用、SQLite 原子校验、Studio 与 Harness 编辑和 Markdown v2。[启动及预检](README.md#算力中心领域校验) · [验证与限制](VERIFICATION.md)。本轮只用合成数据库，未迁移任何业务池。
+- 2026-12-11 的调研状态与测试基线见 [评估证据](EVIDENCE/EVIDENCE-20261211T065757Z-ontology-baseline.md)。原 ADR 保持 `PROPOSED`。未验证恶意本地进程隔离或付费模型行为。
 
 ## Active Issues
 
-- [Ontology assessment](ISSUES/ISSUE-20261211T065757Z-ontology-discovery.md) — BLOCKED from REVIEW, authority HUMAN. Pending owner decision and next-phase scope.
+- [Ontology assessment](ISSUES/ISSUE-20261211T065757Z-ontology-discovery.md) — BLOCKED from REVIEW, authority HUMAN. The broader proposal remains open. The 2026-12-16 scope is separately authorized.
 - [Initial product](ISSUES/ISSUE-20261126T142325Z-initial-product.md) — historical IMPLEMENTING record with release acceptance and review gaps, last recorded lifecycle unchanged.
 - [Technical discovery](ISSUES/ISSUE-20261126T120500Z-technical-discovery.md) — historical INVESTIGATING record for workspace binding, trusted approval and unresolved contracts, last recorded lifecycle unchanged.
 
 ## Next Action
 
-Await `human:technical-owner` disposition of the Ontology proposal and exact scope authorization for any later phase.
+Await human review of the feature branch. No merge, business-pool activation or further Ontology phases are authorized.
 
 ## Recent Activity
 

@@ -2,7 +2,8 @@ import { createServer } from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { MemoryCore } from './core.ts';
 import { PoolRegistry } from './pools.ts';
-import { exportMarkdown, parseMarkdown } from './markdown.ts';
+import { OntologyError, validationError } from './ontology.ts';
+import { exportMarkdown, parseMarkdown, parseExchangeJson } from './markdown.ts';
 import { readFileSync, realpathSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
@@ -13,11 +14,11 @@ const registry=process.env.DOMAIN_MEMORY_REGISTRY ? new PoolRegistry(resolve(pro
 const db=registry ? null : new MemoryCore(path); const poolCores=new Map<string,MemoryCore>();
 const root=resolve(import.meta.dirname,'..');
 const assets: Record<string,string> = {'/':'web/index.html','/app.js':'web/app.js','/style.css':'web/style.css','/cytoscape.js':'node_modules/cytoscape/dist/cytoscape.min.js','/dagre.js':'node_modules/dagre/dist/dagre.min.js','/marked.js':'node_modules/marked/lib/marked.umd.js','/node.js':'web/node.js','/document.js':'web/document.js','/view-utils.js':'web/view-utils.js'};
-const configPath=resolve(process.env.DOMAIN_MEMORY_CONFIG ?? join(dirname(path),'harness.yml'));
+const configPath=resolve(process.env.DOMAIN_MEMORY_CONFIG ?? join(dirname(registry?.path??path),'harness.yml'));
 function systemStatus(db:MemoryCore, currentPath:string) {
   let configured: string|null=null, configError: string|null=null;
-  try { const doc=parseYaml(readFileSync(configPath,'utf8')); const entries=Array.isArray(doc)?doc.flatMap((x:any)=>x?.insert ?? []):[]; const entry=entries.find((x:any)=>x?.id==='domain-memory'); configured=typeof entry?.config?.database==='string'?entry.config.database:null; if(!configured) configError='配置中未找到 domain-memory 数据库'; } catch(e) { configError=e instanceof Error?e.message:'无法读取配置'; }
-  let same: boolean|null=null; if(configured && configured.startsWith('/')) { try { same=realpathSync(configured)===realpathSync(currentPath); } catch { same=null; } }
+  try { const doc=parseYaml(readFileSync(configPath,'utf8')); const entries=Array.isArray(doc)?doc.flatMap((x:any)=>x?.insert ?? []):[]; const entry=entries.find((x:any)=>x?.id==='domain-memory'); const source=registry ? entry?.config?.registry : entry?.config?.database; configured=typeof source==='string'?source:null; if(!configured) configError='配置中未找到 domain-memory 数据库'; } catch(e) { configError=e instanceof Error?e.message:'无法读取配置'; }
+  let same: boolean|null=null; if(configured && configured.startsWith('/')) { try { same=realpathSync(configured)===realpathSync(registry?.path??currentPath); } catch { same=null; } }
   const counts=db.db.prepare('SELECT (SELECT count(*) FROM nodes) AS nodes,(SELECT count(*) FROM edges) AS edges').get();
   return {database:resolve(currentPath),connected:true,revision:db.revision(),counts,configPath,configuredDatabase:configured,sameSource:same,configError};
 }
@@ -33,19 +34,37 @@ const server=createServer(async(req,res)=>{
     if(req.method==='GET'&&u.pathname==='/api/pools'){res.end(JSON.stringify(registry ? registry.list().map(p=>({...p,...(p.enabled ? registry.stats(p.id) : {})})) : []));return;}
     if(req.method==='GET'&&u.pathname==='/api/sessions'){res.end(JSON.stringify(registry ? registry.db.prepare('SELECT * FROM sessions ORDER BY updated_at DESC LIMIT 100').all().map((x:any)=>({...x,pools:JSON.parse(x.pools)})) : []));return;}
     const poolId=u.searchParams.get('pool'); let current=db, currentPath=path;
-    if(registry && !poolId)throw Error('pool required');
-    if(registry && poolId){const p=registry.get(poolId);if(!p.enabled)throw Error('pool disabled');currentPath=p.database_path;if(!poolCores.has(poolId))poolCores.set(poolId,registry.open(poolId));current=poolCores.get(poolId)!;}
+    const registryOnly=req.method==='POST' && ['/api/pools/create','/api/pools/update'].includes(u.pathname);
+    if(registry && !registryOnly && !poolId)throw Error('pool required');
+    if(registry && !registryOnly && poolId){const p=registry.get(poolId);if(!p.enabled)throw Error('pool disabled');currentPath=p.database_path;if(!poolCores.has(poolId))poolCores.set(poolId,registry.open(poolId));current=poolCores.get(poolId)!;}
     const selectedDb=current!;
+    if(req.method==='GET'&&u.pathname==='/api/ontology'){res.end(JSON.stringify(selectedDb.ontologyInfo()));return;}
     if(req.method==='GET'&&u.pathname==='/api/document'){res.end(JSON.stringify(selectedDb.snapshot()));return;}
     if(req.method==='GET'&&u.pathname==='/api/markdown'){res.end(JSON.stringify({markdown:exportMarkdown(poolId||'legacy',selectedDb.snapshot(),u.searchParams.get('node')||undefined)}));return;}
-    if(req.method==='GET'&&u.pathname==='/api/status'){res.end(JSON.stringify(systemStatus(selectedDb,currentPath)));return;}
+    if(req.method==='GET'&&u.pathname==='/api/status'){res.end(JSON.stringify(selectedDb.withSnapshot(()=>({...systemStatus(selectedDb,currentPath),ontology:selectedDb.ontology()}))));return;}
     if(req.method==='GET'&&u.pathname==='/api/activity'){res.end(JSON.stringify(selectedDb.db.prepare('SELECT revision,time,action,data FROM history ORDER BY revision DESC LIMIT 100').all()));return;}
     if(req.method==='GET'&&u.pathname==='/api/retrieval'){res.end(JSON.stringify(selectedDb.db.prepare('SELECT * FROM retrieval_trace ORDER BY id DESC LIMIT 100').all()));return;}
     if(req.method==='GET'&&u.pathname==='/api/graph'){res.end(JSON.stringify(selectedDb.graph()));return;}
-    if(req.method==='GET'&&u.pathname==='/api/node'){const n=selectedDb.get(u.searchParams.get('id')??'');if(!n){res.writeHead(404).end('{"error":"not found"}');return;}res.end(JSON.stringify(n));return;}
+    if(req.method==='GET'&&u.pathname==='/api/node'){const n=selectedDb.inspectNode(u.searchParams.get('id')??'');if(!n){res.writeHead(404).end('{"error":"not found"}');return;}res.end(JSON.stringify(n));return;}
     if(req.method==='POST'){
       if(!origin){res.writeHead(403).end('{"error":"origin required"}');return;}
-      let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(u.pathname.startsWith('/api/source/')?12_000_000:65536))throw Error('request too large');}const body=JSON.parse(raw);let result;
+      req.setEncoding('utf8');let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>(u.pathname.startsWith('/api/source/')?12_000_000:65536))throw Error('request too large');}const body=parseExchangeJson(raw,'request');let result;
+      // Accept read-only fields echoed by older clients. Reject misplaced typed
+      // data instead of returning success after silently discarding it.
+      const checkKeys=(obj:any,allowed:string[],path:string)=>{
+        if (!obj || typeof obj!=='object' || Array.isArray(obj)) throw Error('invalid request');
+        for(const key of Object.keys(obj)) if(!allowed.includes(key))
+          throw new OntologyError('UNKNOWN_FIELD',path+'/'+key,allowed,key,selectedDb.ontology());
+      };
+      if(u.pathname==='/api/edit'||u.pathname==='/api/create'){
+        checkKeys(body,['expected','node'],'');
+        checkKeys(body.node,['id','kind','title','summary','body','applicability','status','revision',
+          'semantics','ratedPowerW','ontology','graphRevision'],'/node');
+      }
+      if(u.pathname==='/api/link'||u.pathname==='/api/unlink'){
+        checkKeys(body,['expected','edge'],'');
+        checkKeys(body.edge,['from','to','type'],'/edge');
+      }
       if(u.pathname==='/api/source/preview'||u.pathname==='/api/source/save'){const doc=parseMarkdown(body.markdown);if(doc.pool_id!==(poolId||'legacy'))throw Error('pool mismatch');result=u.pathname.endsWith('preview')?selectedDb.batchPreview(doc):selectedDb.applyBatch(doc,body.allowDelete);}
       else if(u.pathname==='/api/pools/create'){if(!registry)throw Error('registry not configured');result=registry.create(body.pool);}
       else if(u.pathname==='/api/pools/update'){if(!registry)throw Error('registry not configured');result=registry.update(body.id,body.pool);}
@@ -57,7 +76,7 @@ const server=createServer(async(req,res)=>{
       else if(u.pathname==='/api/unlink')result=selectedDb.unlink(body.edge,body.expected);
       else {res.writeHead(404).end('{}');return;}res.end(JSON.stringify(result));return;
     }res.writeHead(404).end('{}');
-  }catch(e){res.writeHead(400).end(JSON.stringify({error:e instanceof Error?e.message:'invalid request'}));}
+  }catch(e){res.writeHead(400).end(JSON.stringify(validationError(e)??{error:e instanceof Error?e.message:'invalid request'}));}
 });
 let bootstrapDir:string|undefined;
 server.listen(port,'127.0.0.1',()=>{bootstrapDir=mkdtempSync(join(tmpdir(),'domain-memory-url-'));const urlFile=join(bootstrapDir,'url');writeFileSync(urlFile,`http://127.0.0.1:${port}/#${token}`,{mode:0o600,flag:'wx'});console.log(`Domain Memory URL file: ${urlFile}`);console.log(`Open with: open "$(cat '${urlFile}')"`)});
